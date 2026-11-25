@@ -1,0 +1,206 @@
+{
+  "@@locale": "en",
+  "appTitle": "TCloud",
+  "actionCancel": "Cancel",
+  "actionCreate": "Create",
+  "actionDelete": "Delete",
+  "actionSave": "Save",
+  "actionClose": "Close",
+  "actionRetry": "Try again",
+  "actionShare": "Share",
+  "actionDownload": "Download",
+  "actionNew": "New",
+  "actionApply": "Apply",
+  "actionClear": "Clear",
+  "actionSearch": "Search",
+  "actionSelectAll": "Select all",
+  "actionDone": "Done",
+  "navPhotos": "Photos",
+  "navFiles": "Files",
+  "navTransfers": "Transfers",
+  "navPeople": "People",
+  "navSettings": "Settings",
+  "filterPeriod": "Period",
+  "filterSize": "Size",
+  "filterByPerson": "Filter by person",
+  "filterApply": "Apply filters",
+  "filterAnyone": "Anyone",
+  "filterAll": "All",
+  "emptyNoFiles": "No files in this folder.",
+  "emptyNoResults": "No results for this search.",
+  "emptyNoMedia": "No photos or videos found.",
+  "errorGeneric": "The operation could not be completed.",
+  "errorLoadPeople": "Could not load people.",
+  "errorOpenFile": "Could not open the file.",
+  "errorCreateFolder": "Could not create the folder.",
+  "errorMove": "Could not move.",
+  "errorDelete": "Could not delete.",
+  "errorShare": "Could not share.",
+  "errorDownload": "Could not download.",
+  "errorScan": "Could not scan.",
+  "successFilesDeleted": "Files deleted.",
+  "successFolderCreated": "Folder \"{name}\" created.",
+  "@successFolderCreated": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "successAvailableOffline": "{count} item(s) available offline.",
+  "@successAvailableOffline": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "successFavorited": "{count} item(s) favorited.",
+  "@successFavorited": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "mediaCount": "{count} media items",
+  "@mediaCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "newAlbum": "New album",
+  "quickGuide": "View quick guide",
+  "detailsAndInfo": "Details and information",
+  "shareCopy": "Share a copy",
+  "deleteWarning": "The file is not deleted immediately.",
+  "savePdfToCloud": "Save PDF to TCloud",
+  "savePagesAsImages": "Save pages as images",
+  "extractTextOcr": "Extract text (OCR)",
+  "charactersCount": "{count} characters",
+  "@charactersCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "duplicatesPossible": "{count} possible duplicate(s)",
+  "@duplicatesPossible": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "largeFilesAbove": "{count} file(s) above 100 MB",
+  "@largeFilesAbove": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reviewLargestFirst": "Review the largest first.",
+  "settingsTitle": "Settings",
+  "settingsAppearance": "Appearance",
+  "settingsTheme": "Theme",
+  "settingsLanguage": "Language",
+  "settingsStorage": "Storage",
+  "settingsAbout": "About",
+  "settingsVersion": "Version",
+  "updateAvailable": "Update available",
+  "updateDownload": "Download update",
+  "updateLater": "Later",
+  "updatePermissionTitle": "Allow TCloud updates",
+  "updateOpenSettings": "Open settings",
+  "updateChecking": "Checking for updates...",
+  "updateCheckAgain": "Check again",
+  "updateInstall": "Install update",
+  "updateNow": "Update now",
+  "errorLoadMore": "Could not load more.",
+  "successFileAvailableOffline": "{name} is available offline.",
+  "@successFileAvailableOffline": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "errorMakeOffline": "Could not make it available offline.",
+  "successFolderLinkCopied": "Folder link copied. Valid for 7 days.",
+  "errorShareFolder": "Could not share the folder.",
+  "infoAddedAt": "Added on",
+  "infoDuration": "Duration",
+  "infoAvailability": "Availability",
+  "infoInformation": "Information",
+  "actionOpen": "Open",
+  "actionDownloadOffline": "Download / Available offline",
+  "actionSelect": "Select",
+  "selectedCount": "{count} selected",
+  "@selectedCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "actionMoveToFolder": "Move to folder",
+  "actionMakeOffline": "Make available offline",
+  "actionGroupByFace": "Group by face",
+  "actionShareFolder": "Share folder",
+  "actionSortBy": "Sort by",
+  "sortRecent": "Most recent",
+  "sortName": "Name",
+  "sortSize": "Size",
+  "sortType": "Type",
+  "actionAddFile": "Add file",
+  "filterAllCount": "All ({count})",
+  "@filterAllCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "filterPhotosCount": "Photos ({count})",
+  "@filterPhotosCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "filterVideosCount": "Videos ({count})",
+  "@filterVideosCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "actionClearSearchFilters": "Clear search and filters",
+  "faceDeleteTitle": "Delete face data?",
+  "faceDeleteAction": "Delete data",
+  "faceDeleted": "Face data deleted from this device.",
+  "actionNotNow": "Not now",
+  "faceAlbumEmpty": "This album has no photos or videos.",
+  "faceAnalysisPaused": "Analysis paused. You can continue later.",
+  "faceAnalysisInterrupted": "Analysis stopped after the current image.",
+  "faceDeleteData": "Delete face data",
+  "actionPause": "Pause",
+  "faceAnalyze": "Analyze faces",
+  "facePersonName": "Person name",
+  "errorRename": "Could not rename.",
+  "faceNoOtherGroup": "There is no other group in this album.",
+  "faceCombineWith": "Combine with",
+  "faceCombineHint": "The photos and name of the other group will be kept.",
+  "facePhotoCount": "{count} photos",
+  "@facePhotoCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "errorCombineGroups": "Could not combine the groups.",
+  "faceNoOtherPerson": "There is no other person in this album.",
+  "faceMoveToOther": "Move to another person",
+  "faceMoveHint": "The original files will not be changed.",
+  "faceItemCount": "{count} items",
+  "@faceItemCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "errorMoveItems": "Could not move the items.",
+  "errorUpdateGroup": "Could not update the group.",
+  "faceSplitTitle": "Split photos from this group?",
+  "faceSplitAction": "Split photos",
+  "errorSplitPhotos": "Could not split the photos.",
+  "faceMarkReviewed": "Mark as reviewed",
+  "faceCombineOther": "Combine with another person",
+  "actionRename": "Rename",
+  "faceSplitSelected": "Split {count} item(s)",
+  "@faceSplitSelected": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
+}

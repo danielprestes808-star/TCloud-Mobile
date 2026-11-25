@@ -7,6 +7,7 @@ import 'package:open_filex/open_filex.dart';
 
 import '../core/tcloud_theme.dart';
 import '../models/tcloud_file.dart';
+import '../l10n/app_localizations.dart';
 import '../models/tcloud_folder.dart';
 import '../models/tcloud_transfer.dart';
 import '../services/tcloud_repository.dart';
@@ -291,7 +292,7 @@ class _FolderScreenState extends State<FolderScreen> {
           _error = null;
         });
 
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
           const SnackBar(
             content: Text(
               'Sem conexao. Exibindo a ultima versao salva desta pasta.',
@@ -342,8 +343,8 @@ class _FolderScreenState extends State<FolderScreen> {
 
       setState(() => _loadingMore = false);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Nao foi possivel carregar mais: $error')),
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text('${TCloudLocalizations.of(context).errorLoadMore} $error')),
       );
     }
   }
@@ -460,7 +461,7 @@ class _FolderScreenState extends State<FolderScreen> {
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(
           content: Text(
             'Nao foi possivel abrir ${file.name}. ${_friendlyError(error)}',
@@ -481,14 +482,14 @@ class _FolderScreenState extends State<FolderScreen> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${file.name} disponivel offline.')),
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(TCloudLocalizations.of(context).successFileAvailableOffline(file.name))),
       );
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Falha ao disponibilizar offline: $error')),
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text('${TCloudLocalizations.of(context).errorMakeOffline} $error')),
       );
     }
   }
@@ -501,8 +502,8 @@ class _FolderScreenState extends State<FolderScreen> {
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Nao foi possivel compartilhar: $error')),
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text('${TCloudLocalizations.of(context).errorShare} $error')),
       );
     }
   }
@@ -576,11 +577,11 @@ class _FolderScreenState extends State<FolderScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('Cancelar'),
+                  child: Text(TCloudLocalizations.of(context).actionCancel),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(dialogContext, true),
-                  child: const Text('Excluir'),
+                  child: Text(TCloudLocalizations.of(context).actionDelete),
                 ),
               ],
             );
@@ -597,8 +598,8 @@ class _FolderScreenState extends State<FolderScreen> {
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Nao foi possivel excluir: $error')),
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text('${TCloudLocalizations.of(context).errorDelete} $error')),
       );
     }
   }
@@ -624,7 +625,7 @@ class _FolderScreenState extends State<FolderScreen> {
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Nao foi possivel mover: $error')));
+      ).showSnackBar(SnackBar(content: Text('${TCloudLocalizations.of(context).errorMove} $error')));
     }
   }
 
@@ -655,8 +656,8 @@ class _FolderScreenState extends State<FolderScreen> {
       await TdlibService.instance.shareFiles(paths);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Nao foi possivel compartilhar: $error')),
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text('${TCloudLocalizations.of(context).errorShare} $error')),
       );
     }
   }
@@ -666,16 +667,16 @@ class _FolderScreenState extends State<FolderScreen> {
       final link = await FolderShareService.instance.create(widget.folder);
       await Clipboard.setData(ClipboardData(text: link));
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Link da pasta copiado. Valido por 7 dias.'),
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(TCloudLocalizations.of(context).successFolderLinkCopied),
         ),
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(
-          content: Text('Nao foi possivel compartilhar a pasta: $error'),
+          content: Text('${TCloudLocalizations.of(context).errorShareFolder} $error'),
         ),
       );
     }
@@ -905,7 +906,7 @@ class _FolderScreenState extends State<FolderScreen> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.calendar_today_outlined),
-                    title: const Text('Adicionado em'),
+                    title: Text(TCloudLocalizations.of(context).infoAddedAt),
                     subtitle: Text(
                       '${two(date.day)}/${two(date.month)}/${date.year} '
                       '${two(date.hour)}:${two(date.minute)}',
@@ -915,7 +916,7 @@ class _FolderScreenState extends State<FolderScreen> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.timer_outlined),
-                    title: const Text('Duracao'),
+                    title: Text(TCloudLocalizations.of(context).infoDuration),
                     subtitle: Text(
                       '${file.durationSeconds ~/ 60}:'
                       '${(file.durationSeconds % 60).toString().padLeft(2, '0')}',
@@ -926,7 +927,7 @@ class _FolderScreenState extends State<FolderScreen> {
                   leading: Icon(
                     file.downloaded ? Icons.offline_pin : Icons.cloud_outlined,
                   ),
-                  title: const Text('Disponibilidade'),
+                  title: Text(TCloudLocalizations.of(context).infoAvailability),
                   subtitle: Text(
                     file.downloaded
                         ? 'Disponivel neste dispositivo'
@@ -951,7 +952,7 @@ class _FolderScreenState extends State<FolderScreen> {
             children: [
               ListTile(
                 leading: const Icon(Icons.info_outline),
-                title: const Text('Informacoes'),
+                title: Text(TCloudLocalizations.of(context).infoInformation),
                 onTap: () {
                   Navigator.pop(context);
                   _showProperties(file);
@@ -959,7 +960,7 @@ class _FolderScreenState extends State<FolderScreen> {
               ),
               ListTile(
                 leading: const Icon(Icons.open_in_new),
-                title: const Text('Abrir'),
+                title: Text(TCloudLocalizations.of(context).actionOpen),
                 onTap: () {
                   Navigator.pop(context);
                   _open(file);
@@ -967,7 +968,7 @@ class _FolderScreenState extends State<FolderScreen> {
               ),
               ListTile(
                 leading: const Icon(Icons.cloud_download_outlined),
-                title: const Text('Baixar / Dispon\u00edvel offline'),
+                title: Text(TCloudLocalizations.of(context).actionDownloadOffline),
                 onTap: () {
                   Navigator.pop(context);
                   _makeOffline(file);
@@ -975,7 +976,7 @@ class _FolderScreenState extends State<FolderScreen> {
               ),
               ListTile(
                 leading: const Icon(Icons.share_outlined),
-                title: const Text('Compartilhar'),
+                title: Text(TCloudLocalizations.of(context).actionShare),
                 onTap: () {
                   Navigator.pop(context);
                   _share(file);
@@ -983,7 +984,7 @@ class _FolderScreenState extends State<FolderScreen> {
               ),
               ListTile(
                 leading: const Icon(Icons.checklist_outlined),
-                title: const Text('Selecionar'),
+                title: Text(TCloudLocalizations.of(context).actionSelect),
                 onTap: () {
                   Navigator.pop(context);
                   _toggleSelection(file);
@@ -1178,7 +1179,7 @@ class _FolderScreenState extends State<FolderScreen> {
                 )
               : null,
           title: _selectionMode
-              ? Text('${_selectedFileIds.length} selecionado(s)')
+              ? Text(TCloudLocalizations.of(context).selectedCount(_selectedFileIds.length))
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -1220,18 +1221,18 @@ class _FolderScreenState extends State<FolderScreen> {
               PopupMenuButton<_FolderMenuAction>(
                 tooltip: 'Mais ações para os itens',
                 onSelected: _handleFolderMenuAction,
-                itemBuilder: (_) => const [
+                itemBuilder: (_) => [
                   PopupMenuItem(
                     value: _FolderMenuAction.shareSelected,
-                    child: Text('Compartilhar'),
+                    child: Text(TCloudLocalizations.of(context).actionShare),
                   ),
                   PopupMenuItem(
                     value: _FolderMenuAction.moveSelected,
-                    child: Text('Mover para pasta'),
+                    child: Text(TCloudLocalizations.of(context).actionMoveToFolder),
                   ),
                   PopupMenuItem(
                     value: _FolderMenuAction.downloadSelected,
-                    child: Text('Disponibilizar offline'),
+                    child: Text(TCloudLocalizations.of(context).actionMakeOffline),
                   ),
                 ],
               ),
@@ -1242,24 +1243,24 @@ class _FolderScreenState extends State<FolderScreen> {
                 itemBuilder: (_) => [
                   if (_hasMore ||
                       _files.any((file) => file.isImage || file.isVideo))
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: _FolderMenuAction.groupByFace,
-                      child: Text('Agrupar por rosto'),
+                      child: Text(TCloudLocalizations.of(context).actionGroupByFace),
                     ),
                   PopupMenuItem(
                     value: _FolderMenuAction.shareFolder,
-                    child: Text('Compartilhar pasta'),
+                    child: Text(TCloudLocalizations.of(context).actionShareFolder),
                   ),
                   const PopupMenuDivider(),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     enabled: false,
-                    child: Text('Ordenar por'),
+                    child: Text(TCloudLocalizations.of(context).actionSortBy),
                   ),
                   PopupMenuItem(
                     value: _FolderMenuAction.sortNewest,
                     child: Row(
                       children: [
-                        const Expanded(child: Text('Mais recentes')),
+                        Expanded(child: Text(TCloudLocalizations.of(context).sortRecent)),
                         if (_sortMode == _SortMode.newest)
                           const Icon(Icons.check, size: 18),
                       ],
@@ -1269,7 +1270,7 @@ class _FolderScreenState extends State<FolderScreen> {
                     value: _FolderMenuAction.sortName,
                     child: Row(
                       children: [
-                        const Expanded(child: Text('Nome')),
+                        Expanded(child: Text(TCloudLocalizations.of(context).sortName)),
                         if (_sortMode == _SortMode.name)
                           const Icon(Icons.check, size: 18),
                       ],
@@ -1279,7 +1280,7 @@ class _FolderScreenState extends State<FolderScreen> {
                     value: _FolderMenuAction.sortSize,
                     child: Row(
                       children: [
-                        const Expanded(child: Text('Tamanho')),
+                        Expanded(child: Text(TCloudLocalizations.of(context).sortSize)),
                         if (_sortMode == _SortMode.size)
                           const Icon(Icons.check, size: 18),
                       ],
@@ -1289,7 +1290,7 @@ class _FolderScreenState extends State<FolderScreen> {
                     value: _FolderMenuAction.sortType,
                     child: Row(
                       children: [
-                        const Expanded(child: Text('Tipo')),
+                        Expanded(child: Text(TCloudLocalizations.of(context).sortType)),
                         if (_sortMode == _SortMode.type)
                           const Icon(Icons.check, size: 18),
                       ],
@@ -1321,7 +1322,7 @@ class _FolderScreenState extends State<FolderScreen> {
             : FloatingActionButton.extended(
                 onPressed: _upload,
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('Adicionar arquivo'),
+                label: Text(TCloudLocalizations.of(context).actionAddFile),
               ),
         body: Column(
           children: [
@@ -1332,21 +1333,21 @@ class _FolderScreenState extends State<FolderScreen> {
                 child: Row(
                   children: [
                     ChoiceChip(
-                      label: Text('Todos (${_files.length})'),
+                      label: Text(TCloudLocalizations.of(context).filterAllCount(_files.length)),
                       selected: _mediaFilter == _MediaFilter.all,
                       onSelected: (_) =>
                           setState(() => _mediaFilter = _MediaFilter.all),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     ChoiceChip(
-                      label: Text('Fotos ($imageCount)'),
+                      label: Text(TCloudLocalizations.of(context).filterPhotosCount(imageCount)),
                       selected: _mediaFilter == _MediaFilter.images,
                       onSelected: (_) =>
                           setState(() => _mediaFilter = _MediaFilter.images),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     ChoiceChip(
-                      label: Text('Vídeos ($videoCount)'),
+                      label: Text(TCloudLocalizations.of(context).filterVideosCount(videoCount)),
                       selected: _mediaFilter == _MediaFilter.videos,
                       onSelected: (_) =>
                           setState(() => _mediaFilter = _MediaFilter.videos),
@@ -1432,7 +1433,7 @@ class _FolderScreenState extends State<FolderScreen> {
                                     _mediaFilter = _MediaFilter.all;
                                   });
                                 },
-                                child: const Text('Limpar busca e filtros'),
+                                child: Text(TCloudLocalizations.of(context).actionClearSearchFilters),
                               ),
                             ),
                         ],
@@ -1675,10 +1676,10 @@ class _ErrorState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(color: TCloudTheme.textSecondary, fontSize: 12),
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: 18),
             FilledButton(
               onPressed: retry,
-              child: const Text('Tentar novamente'),
+              child: Text(TCloudLocalizations.of(context).actionRetry),
             ),
           ],
         ),

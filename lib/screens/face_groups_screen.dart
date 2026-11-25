@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/tcloud_theme.dart';
 import '../models/tcloud_file.dart';
+import '../l10n/app_localizations.dart';
 import '../services/face_grouping_service.dart';
 import '../services/thumbnail_cache_service.dart';
 import 'media_viewer_screen.dart';
@@ -70,7 +71,7 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Apagar dados de rostos?'),
+        title: Text(TCloudLocalizations.of(context).faceDeleteTitle),
         content: const Text(
           'Os grupos, nomes e dados de reconhecimento serão removidos deste '
           'aparelho. As fotos e vídeos originais não serão apagados.',
@@ -78,11 +79,11 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(TCloudLocalizations.of(context).actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Apagar dados'),
+            child: Text(TCloudLocalizations.of(context).faceDeleteAction),
           ),
         ],
       ),
@@ -97,8 +98,8 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
         _pendingScan = false;
         _error = null;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Dados de rostos apagados do aparelho.')),
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(TCloudLocalizations.of(context).faceDeleted)),
       );
     } catch (error) {
       if (!mounted) return;
@@ -218,7 +219,7 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('Agora não'),
+                  child: Text(TCloudLocalizations.of(context).actionNotNow),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(dialogContext, true),
@@ -244,9 +245,9 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
           _cancelRequested = false;
           _pauseRequested = false;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Este álbum não contém fotos ou vídeos.'),
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(
+            content: Text(TCloudLocalizations.of(context).faceAlbumEmpty),
           ),
         );
         return;
@@ -286,17 +287,17 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
         _pendingScan = pendingScan;
       });
       if (result.paused) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Análise pausada. Você pode continuar depois.'),
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(
+            content: Text(TCloudLocalizations.of(context).faceAnalysisPaused),
           ),
         );
         return;
       }
       if (result.cancelled) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Análise interrompida após a imagem em andamento.'),
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(
+            content: Text(TCloudLocalizations.of(context).faceAnalysisInterrupted),
           ),
         );
         return;
@@ -357,10 +358,10 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
             onSelected: (action) {
               if (action == 'delete') _clearFaceData();
             },
-            itemBuilder: (_) => const [
+            itemBuilder: (_) => [
               PopupMenuItem(
                 value: 'delete',
-                child: Text('Apagar dados de rostos'),
+                child: Text(TCloudLocalizations.of(context).faceDeleteData),
               ),
             ],
           ),
@@ -429,14 +430,14 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
                             _pauseRequested = true;
                             _cancelRequested = false;
                           }),
-                          child: const Text('Pausar'),
+                          child: Text(TCloudLocalizations.of(context).actionPause),
                         ),
                         TextButton(
                           onPressed: () => setState(() {
                             _cancelRequested = true;
                             _pauseRequested = false;
                           }),
-                          child: const Text('Cancelar'),
+                          child: Text(TCloudLocalizations.of(context).actionCancel),
                         ),
                       ],
                     ),
@@ -482,7 +483,7 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
           : FloatingActionButton.extended(
               onPressed: _analyze,
               icon: const Icon(Icons.face_retouching_natural),
-              label: const Text('Analisar rostos'),
+              label: Text(TCloudLocalizations.of(context).faceAnalyze),
             ),
     );
   }
@@ -660,7 +661,7 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
     final name = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Nome da pessoa'),
+        title: Text(TCloudLocalizations.of(context).facePersonName),
         content: TextField(
           controller: controller,
           autofocus: true,
@@ -670,11 +671,11 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancelar'),
+            child: Text(TCloudLocalizations.of(context).actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, controller.text),
-            child: const Text('Salvar'),
+            child: Text(TCloudLocalizations.of(context).actionSave),
           ),
         ],
       ),
@@ -686,8 +687,8 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
       if (mounted) Navigator.pop(context);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Não foi possível renomear: $error')),
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text('${TCloudLocalizations.of(context).errorRename} $error')),
       );
     }
   }
@@ -697,8 +698,8 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
         .where((group) => group.id != _group.id)
         .toList();
     if (candidates.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não há outro grupo neste álbum.')),
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(TCloudLocalizations.of(context).faceNoOtherGroup)),
       );
       return;
     }
@@ -710,15 +711,15 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
       builder: (context) => ListView(
         shrinkWrap: true,
         children: [
-          const ListTile(
-            title: Text('Combinar com'),
-            subtitle: Text('As fotos e o nome do outro grupo serão mantidos.'),
+          ListTile(
+            title: Text(TCloudLocalizations.of(context).faceCombineWith),
+            subtitle: Text(TCloudLocalizations.of(context).faceCombineHint),
           ),
           ...candidates.map(
             (group) => ListTile(
               leading: const Icon(Icons.face_outlined),
               title: Text(group.name),
-              subtitle: Text('${group.files.length} fotos'),
+              subtitle: Text(TCloudLocalizations.of(context).facePhotoCount(group.files.length)),
               onTap: () => Navigator.pop(context, group),
             ),
           ),
@@ -732,8 +733,8 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
       if (mounted) Navigator.pop(context);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Não foi possível combinar os grupos: $error')),
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text('${TCloudLocalizations.of(context).errorCombineGroups} $error')),
       );
     }
   }
@@ -743,8 +744,8 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
         .where((group) => group.id != _group.id)
         .toList();
     if (candidates.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não há outra pessoa neste álbum.')),
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(TCloudLocalizations.of(context).faceNoOtherPerson)),
       );
       return;
     }
@@ -756,15 +757,15 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
       builder: (context) => ListView(
         shrinkWrap: true,
         children: [
-          const ListTile(
-            title: Text('Mover para outra pessoa'),
-            subtitle: Text('Os arquivos originais não serão alterados.'),
+          ListTile(
+            title: Text(TCloudLocalizations.of(context).faceMoveToOther),
+            subtitle: Text(TCloudLocalizations.of(context).faceMoveHint),
           ),
           ...candidates.map(
             (group) => ListTile(
               leading: const Icon(Icons.face_outlined),
               title: Text(group.name),
-              subtitle: Text('${group.files.length} itens'),
+              subtitle: Text(TCloudLocalizations.of(context).faceItemCount(group.files.length)),
               onTap: () => Navigator.pop(context, group),
             ),
           ),
@@ -792,8 +793,8 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Não foi possível mover os itens: $error')),
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text('${TCloudLocalizations.of(context).errorMoveItems} $error')),
       );
     }
   }
@@ -807,8 +808,8 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
       if (updated.isNotEmpty) setState(() => _group = updated.first);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Não foi possível atualizar o grupo: $error')),
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text('${TCloudLocalizations.of(context).errorUpdateGroup} $error')),
       );
     }
   }
@@ -817,7 +818,7 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Separar fotos deste grupo?'),
+        title: Text(TCloudLocalizations.of(context).faceSplitTitle),
         content: Text(
           '${_selectedFiles.length} foto(s) deixarão de aparecer em '
           '${_group.name}. Os arquivos originais não serão apagados.',
@@ -825,11 +826,11 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(TCloudLocalizations.of(context).actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Separar fotos'),
+            child: Text(TCloudLocalizations.of(context).faceSplitAction),
           ),
         ],
       ),
@@ -851,8 +852,8 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Não foi possível separar as fotos: $error')),
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text('${TCloudLocalizations.of(context).errorSplitPhotos} $error')),
       );
     }
   }
@@ -906,15 +907,15 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
               },
               itemBuilder: (_) => [
                 if (_group.needsReview)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'review',
-                    child: Text('Marcar como revisado'),
+                    child: Text(TCloudLocalizations.of(context).faceMarkReviewed),
                   ),
                 PopupMenuItem(
                   value: 'merge',
-                  child: Text('Combinar com outra pessoa'),
+                  child: Text(TCloudLocalizations.of(context).faceCombineOther),
                 ),
-                const PopupMenuItem(value: 'rename', child: Text('Renomear')),
+                PopupMenuItem(value: 'rename', child: Text(TCloudLocalizations.of(context).actionRename)),
               ],
             ),
         ],
@@ -1014,7 +1015,7 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
               child: FilledButton.icon(
                 onPressed: _removeSelectedFromGroup,
                 icon: const Icon(Icons.person_remove_alt_1_outlined),
-                label: Text('Separar ${_selectedFiles.length} item(ns)'),
+                label: Text(TCloudLocalizations.of(context).faceSplitSelected(_selectedFiles.length)),
               ),
             )
           : null,

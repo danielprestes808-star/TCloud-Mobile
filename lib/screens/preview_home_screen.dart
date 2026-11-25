@@ -12,6 +12,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/tcloud_theme.dart';
+import '../l10n/app_localizations.dart';
 import '../design_system/tcloud_design_system.dart';
 import '../models/tcloud_file.dart';
 import '../models/tcloud_folder.dart';
@@ -464,7 +465,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                     ),
                     TextButton(
                       onPressed: _showNavigationGuide,
-                      child: const Text('Ver guia rápido'),
+                      child: Text(TCloudLocalizations.of(context).quickGuide),
                     ),
                   ],
                 ),
@@ -557,7 +558,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 18),
-                  const Text('PERÍODO'),
+                  Text(TCloudLocalizations.of(context).filterPeriod.toUpperCase()),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -578,7 +579,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Text('TAMANHO'),
+                  Text(TCloudLocalizations.of(context).filterSize.toUpperCase()),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -601,7 +602,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.face_retouching_natural_outlined),
-                    title: const Text('Filtrar por pessoa'),
+                    title: Text(TCloudLocalizations.of(context).filterByPerson),
                     subtitle: Text(_homePersonFilterName ?? 'Qualquer pessoa'),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () {
@@ -614,7 +615,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                     width: double.infinity,
                     child: FilledButton(
                       onPressed: () => Navigator.pop(sheetContext),
-                      child: const Text('Aplicar filtros'),
+                      child: Text(TCloudLocalizations.of(context).filterApply),
                     ),
                   ),
                 ],
@@ -646,7 +647,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                 ),
                 ListTile(
                   leading: const Icon(Icons.people_outline_rounded),
-                  title: const Text('Qualquer pessoa'),
+                  title: Text(TCloudLocalizations.of(context).filterAnyone),
                   onTap: () => Navigator.pop(sheetContext, '*'),
                 ),
                 for (final group in groups)
@@ -1035,7 +1036,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
         }
 
         return AlertDialog(
-          title: const Text('Novo álbum'),
+          title: Text(TCloudLocalizations.of(context).newAlbum),
           content: TextField(
             autofocus: true,
             maxLength: 128,
@@ -1052,11 +1053,11 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
           actions: [
             TextButton(
               onPressed: () => closeWith(null),
-              child: const Text('Cancelar'),
+              child: Text(TCloudLocalizations.of(context).actionCancel),
             ),
             FilledButton(
               onPressed: () => closeWith(draft),
-              child: const Text('Criar'),
+              child: Text(TCloudLocalizations.of(context).actionCreate),
             ),
           ],
         );
@@ -1114,14 +1115,14 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Pasta "$name" criada.')));
+      ).showSnackBar(SnackBar(content: Text(TCloudLocalizations.of(context).successFolderCreated(name))));
 
       return created;
     } catch (error) {
       if (!mounted) return null;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Nao foi possivel criar a pasta: $error')),
+        SnackBar(content: Text('${TCloudLocalizations.of(context).errorCreateFolder} $error')),
       );
 
       return null;
@@ -1168,7 +1169,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                           await _moveFilesTo(selectedFiles, created);
                         },
                         icon: const Icon(Icons.create_new_folder_outlined),
-                        label: const Text('Novo'),
+                        label: Text(TCloudLocalizations.of(context).actionNew),
                       ),
                     ],
                   ),
@@ -1264,11 +1265,11 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('Cancelar'),
+                  child: Text(TCloudLocalizations.of(context).actionCancel),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(dialogContext, true),
-                  child: const Text('Excluir'),
+                  child: Text(TCloudLocalizations.of(context).actionDelete),
                 ),
               ],
             );
@@ -1289,12 +1290,12 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Arquivos excluidos.')));
+      ).showSnackBar(SnackBar(content: Text(TCloudLocalizations.of(context).successFilesDeleted)));
     } catch (error) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Nao foi possivel excluir: $error')),
+        SnackBar(content: Text('${TCloudLocalizations.of(context).errorDelete} $error')),
       );
     }
   }
@@ -1458,7 +1459,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
               title: Text(
                 isTrashed ? 'Restaurar da lixeira' : 'Mover para a lixeira',
               ),
-              subtitle: const Text('O arquivo não é apagado imediatamente.'),
+              subtitle: Text(TCloudLocalizations.of(context).deleteWarning),
               onTap: () =>
                   Navigator.pop(sheetContext, isTrashed ? 'restore' : 'trash'),
             ),
@@ -1475,12 +1476,12 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
             ),
             ListTile(
               leading: const Icon(Icons.info_outline_rounded),
-              title: const Text('Detalhes e informações'),
+              title: Text(TCloudLocalizations.of(context).detailsAndInfo),
               onTap: () => Navigator.pop(sheetContext, 'info'),
             ),
             ListTile(
               leading: const Icon(Icons.share_outlined),
-              title: const Text('Compartilhar uma cópia'),
+              title: Text(TCloudLocalizations.of(context).shareCopy),
               onTap: () => Navigator.pop(sheetContext, 'share'),
             ),
             ListTile(
@@ -1555,7 +1556,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('${selected.length} item(ns) disponivel(is) offline.'),
+        content: Text(TCloudLocalizations.of(context).successAvailableOffline(selected.length)),
       ),
     );
   }
@@ -1741,19 +1742,19 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
             if (pdf != null && pdf.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.picture_as_pdf_outlined),
-                title: const Text('Salvar PDF no TCloud'),
+                title: Text(TCloudLocalizations.of(context).savePdfToCloud),
                 onTap: () => Navigator.pop(sheetContext, 'pdf'),
               ),
             if (images.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.photo_library_outlined),
-                title: const Text('Salvar paginas como imagens'),
+                title: Text(TCloudLocalizations.of(context).savePagesAsImages),
                 onTap: () => Navigator.pop(sheetContext, 'images'),
               ),
             if (images.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.document_scanner_outlined),
-                title: const Text('Extrair texto (OCR)'),
+                title: Text(TCloudLocalizations.of(context).extractTextOcr),
                 subtitle: const Text(
                   'Reconhece texto em portugues no aparelho.',
                 ),
@@ -1822,7 +1823,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                   'Texto reconhecido',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
-                subtitle: Text('${text.length} caracteres'),
+                subtitle: Text(TCloudLocalizations.of(context).charactersCount(text.length)),
                 trailing: IconButton(
                   tooltip: 'Copiar texto',
                   onPressed: text.isEmpty
@@ -2128,7 +2129,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.copy_all_outlined),
-                      title: Text('$duplicateCount possível(is) duplicado(s)'),
+                      title: Text(TCloudLocalizations.of(context).duplicatesPossible(duplicateCount)),
                       subtitle: Text(
                         'Até ${_humanSize(duplicateBytes)} para revisar com segurança.',
                       ),
@@ -2146,8 +2147,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.sd_storage_outlined),
-                      title: Text('$largeFiles arquivo(s) acima de 100 MB'),
-                      subtitle: const Text('Revise os maiores primeiro.'),
+                      title: Text(TCloudLocalizations.of(context).largeFilesAbove(largeFiles)),
+                      subtitle: Text(TCloudLocalizations.of(context).reviewLargestFirst),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: largeFiles == 0
                           ? null
@@ -2283,7 +2284,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('Cancelar'),
+                  child: Text(TCloudLocalizations.of(context).actionCancel),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(dialogContext, true),
@@ -2350,7 +2351,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancelar'),
+              child: Text(TCloudLocalizations.of(context).actionCancel),
             ),
             FilledButton(
               onPressed: () {
@@ -2418,11 +2419,11 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('Cancelar'),
+                  child: Text(TCloudLocalizations.of(context).actionCancel),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(dialogContext, true),
-                  child: const Text('Excluir'),
+                  child: Text(TCloudLocalizations.of(context).actionDelete),
                 ),
               ],
             );
@@ -2870,7 +2871,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                           await _createAlbum();
                         },
                         icon: const Icon(Icons.create_new_folder_outlined),
-                        label: const Text('Novo'),
+                        label: Text(TCloudLocalizations.of(context).actionNew),
                       ),
                     ],
                   ),
@@ -3935,7 +3936,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
             ),
             TextButton(
               onPressed: busy ? null : () => Navigator.pop(dialogContext),
-              child: const Text('Cancelar'),
+              child: Text(TCloudLocalizations.of(context).actionCancel),
             ),
             FilledButton(
               onPressed: busy
@@ -4068,7 +4069,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancelar'),
+              child: Text(TCloudLocalizations.of(context).actionCancel),
             ),
             FilledButton(
               onPressed: () async {
@@ -5227,7 +5228,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                   TextButton.icon(
                     onPressed: _createAlbum,
                     icon: const Icon(Icons.create_new_folder_outlined),
-                    label: const Text('Novo'),
+                    label: Text(TCloudLocalizations.of(context).actionNew),
                   ),
                 ],
               ),

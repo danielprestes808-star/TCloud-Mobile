@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/models/tcloud_file.dart';
 import 'package:mobile/screens/face_groups_screen.dart';
 import 'package:mobile/services/face_grouping_service.dart';
@@ -201,6 +202,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('pt', 'BR'),
+        localizationsDelegates: TCloudLocalizations.localizationsDelegates,
+        supportedLocales: TCloudLocalizations.supportedLocales,
         home: FaceGroupsScreen(
           folderTitle: 'Camera',
           files: <TCloudFile>[_file(1)],

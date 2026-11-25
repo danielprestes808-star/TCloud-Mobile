@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'l10n/app_localizations.dart';
 import 'screens/login_screen.dart';
 
 import 'theme/tcloud_brand_theme.dart';
@@ -24,6 +26,15 @@ class TCloudApp extends StatelessWidget {
           title: 'TCloud',
           debugShowCheckedModeBanner: false,
           theme: TCloudBrandTheme.fromPreset(controller.preset),
+          // Sem estes delegates, diálogos e seletores nativos do Material
+          // aparecem sempre em inglês, mesmo com o app em português.
+          localizationsDelegates: const [
+            TCloudLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: TCloudLocalizations.supportedLocales,
           home: const BiometricAppLock(child: LoginScreen()),
         );
       },

@@ -1,12 +1,14 @@
 name: mobile
 description: "TCloud Mobile para Android."
 publish_to: 'none'
-version: 1.1.46+127
+version: 1.1.47+128
 environment:
   sdk: ^3.12.2
 
 dependencies:
   flutter:
+    sdk: flutter
+  flutter_localizations:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
@@ -27,6 +29,7 @@ dependencies:
   path: ^1.9.1
   path_provider: ^2.1.6
   image: ^4.12.0
+  intl: any
 
 dev_dependencies:
   flutter_test:
@@ -35,5 +38,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
   assets:
     - assets/brand/tcloud-logo.png

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/app_update_service.dart';
 
 class UpdateScreen extends StatefulWidget {
@@ -124,7 +125,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
         await showDialog<void>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Permitir atualizacoes do TCloud'),
+            title: Text(TCloudLocalizations.of(context).updatePermissionTitle),
             content: const Text(
               'O Android precisa autorizar o TCloud a '
               'abrir o instalador de atualizacoes. '
@@ -133,14 +134,14 @@ class _UpdateScreenState extends State<UpdateScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cancelar'),
+                child: Text(TCloudLocalizations.of(context).actionCancel),
               ),
               FilledButton(
                 onPressed: () async {
                   Navigator.of(context).pop();
                   await _updates.openInstallPermission();
                 },
-                child: const Text('Abrir configuracao'),
+                child: Text(TCloudLocalizations.of(context).updateOpenSettings),
               ),
             ],
           ),
@@ -209,13 +210,13 @@ class _UpdateScreenState extends State<UpdateScreen> {
             ),
             const SizedBox(height: 16),
             if (_checking)
-              const Padding(
-                padding: EdgeInsets.all(28),
+              Padding(
+                padding: const EdgeInsets.all(28),
                 child: Column(
                   children: [
                     CircularProgressIndicator(),
                     SizedBox(height: 14),
-                    Text('Verificando atualizacoes...'),
+                    Text(TCloudLocalizations.of(context).updateChecking),
                   ],
                 ),
               )
@@ -232,7 +233,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
                       FilledButton.icon(
                         onPressed: _check,
                         icon: const Icon(Icons.refresh),
-                        label: const Text('Tentar novamente'),
+                        label: Text(TCloudLocalizations.of(context).actionRetry),
                       ),
                     ],
                   ),
@@ -262,7 +263,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
                       OutlinedButton.icon(
                         onPressed: _check,
                         icon: const Icon(Icons.refresh),
-                        label: const Text('Verificar novamente'),
+                        label: Text(TCloudLocalizations.of(context).updateCheckAgain),
                       ),
                     ],
                   ),
@@ -317,13 +318,13 @@ class _UpdateScreenState extends State<UpdateScreen> {
                         FilledButton.icon(
                           onPressed: _install,
                           icon: const Icon(Icons.install_mobile_outlined),
-                          label: const Text('Instalar atualizacao'),
+                          label: Text(TCloudLocalizations.of(context).updateInstall),
                         )
                       else
                         FilledButton.icon(
                           onPressed: _download,
                           icon: const Icon(Icons.download_outlined),
-                          label: const Text('Atualizar agora'),
+                          label: Text(TCloudLocalizations.of(context).updateNow),
                         ),
                       const SizedBox(height: 8),
                       const Text(

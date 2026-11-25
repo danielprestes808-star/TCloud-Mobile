@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/models/tcloud_file.dart';
 import 'package:mobile/models/tcloud_folder.dart';
 import 'package:mobile/screens/folder_screen.dart';
@@ -49,8 +50,13 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: FolderScreen(folder: TCloudFolder(chatId: 10, title: 'Camera')),
+      MaterialApp(
+        locale: const Locale('pt', 'BR'),
+        localizationsDelegates: TCloudLocalizations.localizationsDelegates,
+        supportedLocales: TCloudLocalizations.supportedLocales,
+        home: const FolderScreen(
+          folder: TCloudFolder(chatId: 10, title: 'Camera'),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -75,7 +81,14 @@ void main() {
             'hasMore': false,
           }),
     });
-    await tester.pumpWidget(MaterialApp(home: FolderScreen(folder: folder)));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('pt', 'BR'),
+        localizationsDelegates: TCloudLocalizations.localizationsDelegates,
+        supportedLocales: TCloudLocalizations.supportedLocales,
+        home: FolderScreen(folder: folder),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Mais opções da pasta'));

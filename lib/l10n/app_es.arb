@@ -1,0 +1,206 @@
+{
+  "@@locale": "es",
+  "appTitle": "TCloud",
+  "actionCancel": "Cancelar",
+  "actionCreate": "Crear",
+  "actionDelete": "Eliminar",
+  "actionSave": "Guardar",
+  "actionClose": "Cerrar",
+  "actionRetry": "Intentar de nuevo",
+  "actionShare": "Compartir",
+  "actionDownload": "Descargar",
+  "actionNew": "Nuevo",
+  "actionApply": "Aplicar",
+  "actionClear": "Limpiar",
+  "actionSearch": "Buscar",
+  "actionSelectAll": "Seleccionar todo",
+  "actionDone": "Listo",
+  "navPhotos": "Fotos",
+  "navFiles": "Archivos",
+  "navTransfers": "Transferencias",
+  "navPeople": "Personas",
+  "navSettings": "Ajustes",
+  "filterPeriod": "Período",
+  "filterSize": "Tamaño",
+  "filterByPerson": "Filtrar por persona",
+  "filterApply": "Aplicar filtros",
+  "filterAnyone": "Cualquier persona",
+  "filterAll": "Todos",
+  "emptyNoFiles": "No hay archivos en esta carpeta.",
+  "emptyNoResults": "No hay resultados para esta búsqueda.",
+  "emptyNoMedia": "No se encontraron fotos ni vídeos.",
+  "errorGeneric": "No se pudo completar la operación.",
+  "errorLoadPeople": "No se pudieron cargar las personas.",
+  "errorOpenFile": "No se pudo abrir el archivo.",
+  "errorCreateFolder": "No se pudo crear la carpeta.",
+  "errorMove": "No se pudo mover.",
+  "errorDelete": "No se pudo eliminar.",
+  "errorShare": "No se pudo compartir.",
+  "errorDownload": "No se pudo descargar.",
+  "errorScan": "No se pudo escanear.",
+  "successFilesDeleted": "Archivos eliminados.",
+  "successFolderCreated": "Carpeta \"{name}\" creada.",
+  "@successFolderCreated": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "successAvailableOffline": "{count} elemento(s) disponible(s) sin conexión.",
+  "@successAvailableOffline": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "successFavorited": "{count} elemento(s) marcado(s) como favorito.",
+  "@successFavorited": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "mediaCount": "{count} elementos multimedia",
+  "@mediaCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "newAlbum": "Nuevo álbum",
+  "quickGuide": "Ver guía rápida",
+  "detailsAndInfo": "Detalles e información",
+  "shareCopy": "Compartir una copia",
+  "deleteWarning": "El archivo no se elimina de inmediato.",
+  "savePdfToCloud": "Guardar PDF en TCloud",
+  "savePagesAsImages": "Guardar páginas como imágenes",
+  "extractTextOcr": "Extraer texto (OCR)",
+  "charactersCount": "{count} caracteres",
+  "@charactersCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "duplicatesPossible": "{count} posible(s) duplicado(s)",
+  "@duplicatesPossible": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "largeFilesAbove": "{count} archivo(s) de más de 100 MB",
+  "@largeFilesAbove": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reviewLargestFirst": "Revisa primero los más grandes.",
+  "settingsTitle": "Ajustes",
+  "settingsAppearance": "Apariencia",
+  "settingsTheme": "Tema",
+  "settingsLanguage": "Idioma",
+  "settingsStorage": "Almacenamiento",
+  "settingsAbout": "Acerca de",
+  "settingsVersion": "Versión",
+  "updateAvailable": "Actualización disponible",
+  "updateDownload": "Descargar actualización",
+  "updateLater": "Después",
+  "updatePermissionTitle": "Permitir actualizaciones de TCloud",
+  "updateOpenSettings": "Abrir configuración",
+  "updateChecking": "Buscando actualizaciones...",
+  "updateCheckAgain": "Buscar de nuevo",
+  "updateInstall": "Instalar actualización",
+  "updateNow": "Actualizar ahora",
+  "errorLoadMore": "No se pudo cargar más.",
+  "successFileAvailableOffline": "{name} está disponible sin conexión.",
+  "@successFileAvailableOffline": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "errorMakeOffline": "No se pudo poner a disposición sin conexión.",
+  "successFolderLinkCopied": "Enlace de la carpeta copiado. Válido por 7 días.",
+  "errorShareFolder": "No se pudo compartir la carpeta.",
+  "infoAddedAt": "Añadido el",
+  "infoDuration": "Duración",
+  "infoAvailability": "Disponibilidad",
+  "infoInformation": "Información",
+  "actionOpen": "Abrir",
+  "actionDownloadOffline": "Descargar / Disponible sin conexión",
+  "actionSelect": "Seleccionar",
+  "selectedCount": "{count} seleccionado(s)",
+  "@selectedCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "actionMoveToFolder": "Mover a carpeta",
+  "actionMakeOffline": "Poner a disposición sin conexión",
+  "actionGroupByFace": "Agrupar por rostro",
+  "actionShareFolder": "Compartir carpeta",
+  "actionSortBy": "Ordenar por",
+  "sortRecent": "Más recientes",
+  "sortName": "Nombre",
+  "sortSize": "Tamaño",
+  "sortType": "Tipo",
+  "actionAddFile": "Añadir archivo",
+  "filterAllCount": "Todos ({count})",
+  "@filterAllCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "filterPhotosCount": "Fotos ({count})",
+  "@filterPhotosCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "filterVideosCount": "Vídeos ({count})",
+  "@filterVideosCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "actionClearSearchFilters": "Limpiar búsqueda y filtros",
+  "faceDeleteTitle": "¿Eliminar los datos de rostros?",
+  "faceDeleteAction": "Eliminar datos",
+  "faceDeleted": "Datos de rostros eliminados del dispositivo.",
+  "actionNotNow": "Ahora no",
+  "faceAlbumEmpty": "Este álbum no contiene fotos ni vídeos.",
+  "faceAnalysisPaused": "Análisis en pausa. Puedes continuar después.",
+  "faceAnalysisInterrupted": "Análisis interrumpido tras la imagen en curso.",
+  "faceDeleteData": "Eliminar datos de rostros",
+  "actionPause": "Pausar",
+  "faceAnalyze": "Analizar rostros",
+  "facePersonName": "Nombre de la persona",
+  "errorRename": "No se pudo renombrar.",
+  "faceNoOtherGroup": "No hay otro grupo en este álbum.",
+  "faceCombineWith": "Combinar con",
+  "faceCombineHint": "Se mantendrán las fotos y el nombre del otro grupo.",
+  "facePhotoCount": "{count} fotos",
+  "@facePhotoCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "errorCombineGroups": "No se pudieron combinar los grupos.",
+  "faceNoOtherPerson": "No hay otra persona en este álbum.",
+  "faceMoveToOther": "Mover a otra persona",
+  "faceMoveHint": "Los archivos originales no se modificarán.",
+  "faceItemCount": "{count} elementos",
+  "@faceItemCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "errorMoveItems": "No se pudieron mover los elementos.",
+  "errorUpdateGroup": "No se pudo actualizar el grupo.",
+  "faceSplitTitle": "¿Separar fotos de este grupo?",
+  "faceSplitAction": "Separar fotos",
+  "errorSplitPhotos": "No se pudieron separar las fotos.",
+  "faceMarkReviewed": "Marcar como revisado",
+  "faceCombineOther": "Combinar con otra persona",
+  "actionRename": "Renombrar",
+  "faceSplitSelected": "Separar {count} elemento(s)",
+  "@faceSplitSelected": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
+}
