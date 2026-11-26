@@ -1,8 +1,8 @@
 {
-  "version": "1.1.15",
-  "versionCode": 96,
-  "apkUrl": "https://github.com/danielprestes808-star/TCloud-Releases/releases/download/mobile-v1.1.15/TCloud-Mobile-1.1.15.apk",
-  "sha256": "59784960121d7a97d9148ac912defa5ebf800284ddd571513811a08d608ee114",
-  "notes": "Recuperação automática de mídias por identidade canônica quando o ID temporário do Telegram muda, com download em partes e retomada de arquivos grandes.",
+  "version": "1.1.48",
+  "versionCode": 129,
+  "apkUrl": "https://github.com/danielprestes808-star/TCloud-Releases/releases/download/mobile-v1.1.48/TCloud-Mobile-1.1.48-Android.apk",
+  "sha256": "7d910274b94b6e231d2795c977dc846a923116a46e0b4c1b437fe09446282c44",
+  "notes": "Busca da tela inicial e das pastas agrupada por 250 ms antes de refiltrar a biblioteca; miniaturas decodificadas no tamanho exibido, com menos memoria e engasgos em grades grandes.",
   "mandatory": false
 }
