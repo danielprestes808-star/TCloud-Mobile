@@ -67,6 +67,38 @@ void main() {
     expect(find.text('Pesquisar nesta pasta'), findsOneWidget);
   });
 
+  testWidgets('busca aplica o filtro depois do debounce', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('pt', 'BR'),
+        localizationsDelegates: TCloudLocalizations.localizationsDelegates,
+        supportedLocales: TCloudLocalizations.supportedLocales,
+        home: const FolderScreen(
+          folder: TCloudFolder(chatId: 10, title: 'Camera'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Lista'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(ListTile, 'media-1'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'media-2'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'media-2');
+    await tester.pump(const Duration(milliseconds: 60));
+
+    // Ainda não filtrou: evita refiltrar a pasta a cada tecla digitada.
+    expect(find.widgetWithText(ListTile, 'media-1'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(ListTile, 'media-1'), findsNothing);
+    expect(find.widgetWithText(ListTile, 'media-2'), findsOneWidget);
+  });
+
   testWidgets('face grouping is available in video-only folders', (
     tester,
   ) async {

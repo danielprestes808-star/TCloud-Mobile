@@ -12,19 +12,22 @@ void main() {
       expect(codes, containsAll(<String>['pt', 'en', 'es']));
     });
 
-    test('resolve o locale pedido e cai no padrão quando desconhecido', () async {
-      final pt = await TCloudLocalizations.delegate.load(const Locale('pt'));
-      final en = await TCloudLocalizations.delegate.load(const Locale('en'));
-      final es = await TCloudLocalizations.delegate.load(const Locale('es'));
+    test(
+      'resolve o locale pedido e cai no padrão quando desconhecido',
+      () async {
+        final pt = await TCloudLocalizations.delegate.load(const Locale('pt'));
+        final en = await TCloudLocalizations.delegate.load(const Locale('en'));
+        final es = await TCloudLocalizations.delegate.load(const Locale('es'));
 
-      expect(pt.navPhotos, 'Fotos');
-      expect(en.navPhotos, 'Photos');
-      expect(es.navPhotos, 'Fotos');
+        expect(pt.navPhotos, 'Fotos');
+        expect(en.navPhotos, 'Photos');
+        expect(es.navPhotos, 'Fotos');
 
-      expect(pt.actionCancel, 'Cancelar');
-      expect(en.actionCancel, 'Cancel');
-      expect(es.actionCancel, 'Cancelar');
-    });
+        expect(pt.actionCancel, 'Cancelar');
+        expect(en.actionCancel, 'Cancel');
+        expect(es.actionCancel, 'Cancelar');
+      },
+    );
 
     test('interpola contadores em cada idioma', () async {
       final pt = await TCloudLocalizations.delegate.load(const Locale('pt'));
@@ -46,9 +49,21 @@ void main() {
         expect(l10n.appTitle, isNotEmpty, reason: 'appTitle em $locale');
         expect(l10n.navFiles, isNotEmpty, reason: 'navFiles em $locale');
         expect(l10n.navSettings, isNotEmpty, reason: 'navSettings em $locale');
-        expect(l10n.errorGeneric, isNotEmpty, reason: 'errorGeneric em $locale');
-        expect(l10n.emptyNoFiles, isNotEmpty, reason: 'emptyNoFiles em $locale');
-        expect(l10n.actionCancel, isNotEmpty, reason: 'actionCancel em $locale');
+        expect(
+          l10n.errorGeneric,
+          isNotEmpty,
+          reason: 'errorGeneric em $locale',
+        );
+        expect(
+          l10n.emptyNoFiles,
+          isNotEmpty,
+          reason: 'emptyNoFiles em $locale',
+        );
+        expect(
+          l10n.actionCancel,
+          isNotEmpty,
+          reason: 'actionCancel em $locale',
+        );
       }
     });
   });

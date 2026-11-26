@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../core/image_decode.dart';
 import '../core/tcloud_theme.dart';
 import '../models/tcloud_file.dart';
 import '../l10n/app_localizations.dart';
@@ -297,7 +298,9 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
       if (result.cancelled) {
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
           SnackBar(
-            content: Text(TCloudLocalizations.of(context).faceAnalysisInterrupted),
+            content: Text(
+              TCloudLocalizations.of(context).faceAnalysisInterrupted,
+            ),
           ),
         );
         return;
@@ -430,14 +433,18 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
                             _pauseRequested = true;
                             _cancelRequested = false;
                           }),
-                          child: Text(TCloudLocalizations.of(context).actionPause),
+                          child: Text(
+                            TCloudLocalizations.of(context).actionPause,
+                          ),
                         ),
                         TextButton(
                           onPressed: () => setState(() {
                             _cancelRequested = true;
                             _pauseRequested = false;
                           }),
-                          child: Text(TCloudLocalizations.of(context).actionCancel),
+                          child: Text(
+                            TCloudLocalizations.of(context).actionCancel,
+                          ),
                         ),
                       ],
                     ),
@@ -611,11 +618,20 @@ class _FaceMediaThumbnail extends StatelessWidget {
     final path = file.isVideo
         ? file.thumbnailLocalPath
         : file.localPath ?? file.thumbnailLocalPath;
+    final ratio = MediaQuery.devicePixelRatioOf(context);
     if (path != null && path.isNotEmpty) {
-      return Image.file(
-        File(path),
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => fallback,
+      return LayoutBuilder(
+        builder: (context, constraints) => Image.file(
+          File(path),
+          fit: BoxFit.cover,
+          cacheWidth: TCloudImageDecode.edgeForConstraints(
+            constraints,
+            ratio,
+            fallback: 96,
+          ),
+          cacheHeight: TCloudImageDecode.edgeFor(constraints.maxHeight, ratio),
+          errorBuilder: (_, _, _) => fallback,
+        ),
       );
     }
     if (!file.isVideo) return fallback;
@@ -625,10 +641,21 @@ class _FaceMediaThumbnail extends StatelessWidget {
       builder: (context, snapshot) {
         final previewPath = snapshot.data;
         if (previewPath == null || previewPath.isEmpty) return fallback;
-        return Image.file(
-          File(previewPath),
-          fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => fallback,
+        return LayoutBuilder(
+          builder: (context, constraints) => Image.file(
+            File(previewPath),
+            fit: BoxFit.cover,
+            cacheWidth: TCloudImageDecode.edgeForConstraints(
+              constraints,
+              ratio,
+              fallback: 96,
+            ),
+            cacheHeight: TCloudImageDecode.edgeFor(
+              constraints.maxHeight,
+              ratio,
+            ),
+            errorBuilder: (_, _, _) => fallback,
+          ),
         );
       },
     );
@@ -688,7 +715,11 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text('${TCloudLocalizations.of(context).errorRename} $error')),
+        SnackBar(
+          content: Text(
+            '${TCloudLocalizations.of(context).errorRename} $error',
+          ),
+        ),
       );
     }
   }
@@ -699,7 +730,9 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
         .toList();
     if (candidates.isEmpty) {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(TCloudLocalizations.of(context).faceNoOtherGroup)),
+        SnackBar(
+          content: Text(TCloudLocalizations.of(context).faceNoOtherGroup),
+        ),
       );
       return;
     }
@@ -719,7 +752,11 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
             (group) => ListTile(
               leading: const Icon(Icons.face_outlined),
               title: Text(group.name),
-              subtitle: Text(TCloudLocalizations.of(context).facePhotoCount(group.files.length)),
+              subtitle: Text(
+                TCloudLocalizations.of(
+                  context,
+                ).facePhotoCount(group.files.length),
+              ),
               onTap: () => Navigator.pop(context, group),
             ),
           ),
@@ -734,7 +771,11 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text('${TCloudLocalizations.of(context).errorCombineGroups} $error')),
+        SnackBar(
+          content: Text(
+            '${TCloudLocalizations.of(context).errorCombineGroups} $error',
+          ),
+        ),
       );
     }
   }
@@ -745,7 +786,9 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
         .toList();
     if (candidates.isEmpty) {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(TCloudLocalizations.of(context).faceNoOtherPerson)),
+        SnackBar(
+          content: Text(TCloudLocalizations.of(context).faceNoOtherPerson),
+        ),
       );
       return;
     }
@@ -765,7 +808,11 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
             (group) => ListTile(
               leading: const Icon(Icons.face_outlined),
               title: Text(group.name),
-              subtitle: Text(TCloudLocalizations.of(context).faceItemCount(group.files.length)),
+              subtitle: Text(
+                TCloudLocalizations.of(
+                  context,
+                ).faceItemCount(group.files.length),
+              ),
               onTap: () => Navigator.pop(context, group),
             ),
           ),
@@ -794,7 +841,11 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text('${TCloudLocalizations.of(context).errorMoveItems} $error')),
+        SnackBar(
+          content: Text(
+            '${TCloudLocalizations.of(context).errorMoveItems} $error',
+          ),
+        ),
       );
     }
   }
@@ -809,7 +860,11 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text('${TCloudLocalizations.of(context).errorUpdateGroup} $error')),
+        SnackBar(
+          content: Text(
+            '${TCloudLocalizations.of(context).errorUpdateGroup} $error',
+          ),
+        ),
       );
     }
   }
@@ -853,7 +908,11 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text('${TCloudLocalizations.of(context).errorSplitPhotos} $error')),
+        SnackBar(
+          content: Text(
+            '${TCloudLocalizations.of(context).errorSplitPhotos} $error',
+          ),
+        ),
       );
     }
   }
@@ -909,13 +968,18 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
                 if (_group.needsReview)
                   PopupMenuItem(
                     value: 'review',
-                    child: Text(TCloudLocalizations.of(context).faceMarkReviewed),
+                    child: Text(
+                      TCloudLocalizations.of(context).faceMarkReviewed,
+                    ),
                   ),
                 PopupMenuItem(
                   value: 'merge',
                   child: Text(TCloudLocalizations.of(context).faceCombineOther),
                 ),
-                PopupMenuItem(value: 'rename', child: Text(TCloudLocalizations.of(context).actionRename)),
+                PopupMenuItem(
+                  value: 'rename',
+                  child: Text(TCloudLocalizations.of(context).actionRename),
+                ),
               ],
             ),
         ],
@@ -1015,7 +1079,11 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
               child: FilledButton.icon(
                 onPressed: _removeSelectedFromGroup,
                 icon: const Icon(Icons.person_remove_alt_1_outlined),
-                label: Text(TCloudLocalizations.of(context).faceSplitSelected(_selectedFiles.length)),
+                label: Text(
+                  TCloudLocalizations.of(
+                    context,
+                  ).faceSplitSelected(_selectedFiles.length),
+                ),
               ),
             )
           : null,

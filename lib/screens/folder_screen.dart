@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:open_filex/open_filex.dart';
 
+import '../core/debouncer.dart';
+import '../core/image_decode.dart';
 import '../core/tcloud_theme.dart';
 import '../models/tcloud_file.dart';
 import '../l10n/app_localizations.dart';
@@ -72,6 +74,8 @@ class _FolderScreenState extends State<FolderScreen> {
 
   String? _error;
   String _query = '';
+  String _appliedQuery = '';
+  final Debouncer _queryDebouncer = Debouncer();
   final _searchController = TextEditingController();
 
   _ViewMode _viewMode = _ViewMode.list;
@@ -89,6 +93,7 @@ class _FolderScreenState extends State<FolderScreen> {
 
   @override
   void dispose() {
+    _queryDebouncer.dispose();
     _stopDragAutoScroll();
     _searchController.dispose();
     _scrollController
@@ -344,7 +349,11 @@ class _FolderScreenState extends State<FolderScreen> {
       setState(() => _loadingMore = false);
 
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text('${TCloudLocalizations.of(context).errorLoadMore} $error')),
+        SnackBar(
+          content: Text(
+            '${TCloudLocalizations.of(context).errorLoadMore} $error',
+          ),
+        ),
       );
     }
   }
@@ -483,13 +492,23 @@ class _FolderScreenState extends State<FolderScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(TCloudLocalizations.of(context).successFileAvailableOffline(file.name))),
+        SnackBar(
+          content: Text(
+            TCloudLocalizations.of(
+              context,
+            ).successFileAvailableOffline(file.name),
+          ),
+        ),
       );
     } catch (error) {
       if (!mounted) return;
 
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text('${TCloudLocalizations.of(context).errorMakeOffline} $error')),
+        SnackBar(
+          content: Text(
+            '${TCloudLocalizations.of(context).errorMakeOffline} $error',
+          ),
+        ),
       );
     }
   }
@@ -503,7 +522,9 @@ class _FolderScreenState extends State<FolderScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text('${TCloudLocalizations.of(context).errorShare} $error')),
+        SnackBar(
+          content: Text('${TCloudLocalizations.of(context).errorShare} $error'),
+        ),
       );
     }
   }
@@ -599,7 +620,11 @@ class _FolderScreenState extends State<FolderScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text('${TCloudLocalizations.of(context).errorDelete} $error')),
+        SnackBar(
+          content: Text(
+            '${TCloudLocalizations.of(context).errorDelete} $error',
+          ),
+        ),
       );
     }
   }
@@ -623,9 +648,11 @@ class _FolderScreenState extends State<FolderScreen> {
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('${TCloudLocalizations.of(context).errorMove} $error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${TCloudLocalizations.of(context).errorMove} $error'),
+        ),
+      );
     }
   }
 
@@ -657,7 +684,9 @@ class _FolderScreenState extends State<FolderScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text('${TCloudLocalizations.of(context).errorShare} $error')),
+        SnackBar(
+          content: Text('${TCloudLocalizations.of(context).errorShare} $error'),
+        ),
       );
     }
   }
@@ -669,14 +698,18 @@ class _FolderScreenState extends State<FolderScreen> {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(
-          content: Text(TCloudLocalizations.of(context).successFolderLinkCopied),
+          content: Text(
+            TCloudLocalizations.of(context).successFolderLinkCopied,
+          ),
         ),
       );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(
-          content: Text('${TCloudLocalizations.of(context).errorShareFolder} $error'),
+          content: Text(
+            '${TCloudLocalizations.of(context).errorShareFolder} $error',
+          ),
         ),
       );
     }
@@ -737,7 +770,7 @@ class _FolderScreenState extends State<FolderScreen> {
   }
 
   List<TCloudFile> get _visible {
-    final query = _query.trim().toLowerCase();
+    final query = _appliedQuery.trim().toLowerCase();
 
     final result = _files.where((file) {
       final matchesType = switch (_mediaFilter) {
@@ -968,7 +1001,9 @@ class _FolderScreenState extends State<FolderScreen> {
               ),
               ListTile(
                 leading: const Icon(Icons.cloud_download_outlined),
-                title: Text(TCloudLocalizations.of(context).actionDownloadOffline),
+                title: Text(
+                  TCloudLocalizations.of(context).actionDownloadOffline,
+                ),
                 onTap: () {
                   Navigator.pop(context);
                   _makeOffline(file);
@@ -1059,98 +1094,109 @@ class _FolderScreenState extends State<FolderScreen> {
   Widget _galleryItem(TCloudFile file) {
     final selected = _selectedFileIds.contains(file.fileId);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(7),
-      child: GestureDetector(
-        onLongPressStart: (_) => _beginDragSelection(file),
-        onLongPressMoveUpdate: (details) {
-          _updateDragAutoScroll(details.globalPosition);
-          _updateDragSelection(details.globalPosition);
-        },
-        onLongPressEnd: (_) => _endDragSelection(),
-        onLongPressCancel: _endDragSelection,
-        onTap: () {
-          if (_selectionMode) {
-            _toggleSelection(file);
-          } else {
-            _open(file);
-          }
-        },
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(color: TCloudTheme.surfaceSoft),
-              child: _MediaThumbnail(
-                key: ValueKey<String>(
-                  'media:${file.chatId}:${file.messageThreadId}:${file.messageId}:${file.fileId}',
-                ),
-                file: file,
-                repo: _repo,
-                width: double.infinity,
-                height: double.infinity,
-                icon: _icon(file),
-                showPlay: file.isVideo,
-                square: true,
-              ),
-            ),
-            if (!file.isMedia)
-              Positioned(
-                left: 6,
-                right: 6,
-                bottom: 6,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: .62),
-                    borderRadius: BorderRadius.circular(6),
+    return Semantics(
+      label: '${file.name}, ${_kindLabel(file)}, ${_size(file.size)}',
+      button: true,
+      selected: selected,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(7),
+        child: GestureDetector(
+          onLongPressStart: (_) => _beginDragSelection(file),
+          onLongPressMoveUpdate: (details) {
+            _updateDragAutoScroll(details.globalPosition);
+            _updateDragSelection(details.globalPosition);
+          },
+          onLongPressEnd: (_) => _endDragSelection(),
+          onLongPressCancel: _endDragSelection,
+          onTap: () {
+            if (_selectionMode) {
+              _toggleSelection(file);
+            } else {
+              _open(file);
+            }
+          },
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(color: TCloudTheme.surfaceSoft),
+                child: _MediaThumbnail(
+                  key: ValueKey<String>(
+                    'media:${file.chatId}:${file.messageThreadId}:${file.messageId}:${file.fileId}',
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Text(
-                      file.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 10),
-                    ),
-                  ),
+                  file: file,
+                  repo: _repo,
+                  width: double.infinity,
+                  height: double.infinity,
+                  icon: _icon(file),
+                  showPlay: file.isVideo,
+                  square: true,
                 ),
               ),
-            if (selected)
-              Container(color: TCloudTheme.primary.withValues(alpha: .28)),
-            if (selected)
-              Positioned(
-                top: 6,
-                right: 6,
-                child: CircleAvatar(
-                  radius: 12,
-                  backgroundColor: TCloudTheme.primary,
-                  child: Icon(Icons.check, color: Colors.white, size: 16),
-                ),
-              ),
-            Positioned(
-              top: 3,
-              left: 3,
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: () => _showFileMenu(file),
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
+              if (!file.isMedia)
+                Positioned(
+                  left: 6,
+                  right: 6,
+                  bottom: 6,
+                  child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: .38),
-                      shape: BoxShape.circle,
+                      color: Colors.black.withValues(alpha: .62),
+                      borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Icon(
-                      Icons.more_horiz,
-                      size: 18,
-                      color: Colors.white,
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Text(
+                        file.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              if (selected)
+                Container(color: TCloudTheme.primary.withValues(alpha: .28)),
+              if (selected)
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: CircleAvatar(
+                    radius: 12,
+                    backgroundColor: TCloudTheme.primary,
+                    child: Icon(Icons.check, color: Colors.white, size: 16),
+                  ),
+                ),
+              Positioned(
+                top: 3,
+                left: 3,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () => _showFileMenu(file),
+                    child: Tooltip(
+                      message: 'Opções do arquivo ${file.name}',
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: .38),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.more_horiz,
+                          size: 18,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1179,7 +1225,11 @@ class _FolderScreenState extends State<FolderScreen> {
                 )
               : null,
           title: _selectionMode
-              ? Text(TCloudLocalizations.of(context).selectedCount(_selectedFileIds.length))
+              ? Text(
+                  TCloudLocalizations.of(
+                    context,
+                  ).selectedCount(_selectedFileIds.length),
+                )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -1228,11 +1278,15 @@ class _FolderScreenState extends State<FolderScreen> {
                   ),
                   PopupMenuItem(
                     value: _FolderMenuAction.moveSelected,
-                    child: Text(TCloudLocalizations.of(context).actionMoveToFolder),
+                    child: Text(
+                      TCloudLocalizations.of(context).actionMoveToFolder,
+                    ),
                   ),
                   PopupMenuItem(
                     value: _FolderMenuAction.downloadSelected,
-                    child: Text(TCloudLocalizations.of(context).actionMakeOffline),
+                    child: Text(
+                      TCloudLocalizations.of(context).actionMakeOffline,
+                    ),
                   ),
                 ],
               ),
@@ -1245,11 +1299,15 @@ class _FolderScreenState extends State<FolderScreen> {
                       _files.any((file) => file.isImage || file.isVideo))
                     PopupMenuItem(
                       value: _FolderMenuAction.groupByFace,
-                      child: Text(TCloudLocalizations.of(context).actionGroupByFace),
+                      child: Text(
+                        TCloudLocalizations.of(context).actionGroupByFace,
+                      ),
                     ),
                   PopupMenuItem(
                     value: _FolderMenuAction.shareFolder,
-                    child: Text(TCloudLocalizations.of(context).actionShareFolder),
+                    child: Text(
+                      TCloudLocalizations.of(context).actionShareFolder,
+                    ),
                   ),
                   const PopupMenuDivider(),
                   PopupMenuItem(
@@ -1260,7 +1318,11 @@ class _FolderScreenState extends State<FolderScreen> {
                     value: _FolderMenuAction.sortNewest,
                     child: Row(
                       children: [
-                        Expanded(child: Text(TCloudLocalizations.of(context).sortRecent)),
+                        Expanded(
+                          child: Text(
+                            TCloudLocalizations.of(context).sortRecent,
+                          ),
+                        ),
                         if (_sortMode == _SortMode.newest)
                           const Icon(Icons.check, size: 18),
                       ],
@@ -1270,7 +1332,9 @@ class _FolderScreenState extends State<FolderScreen> {
                     value: _FolderMenuAction.sortName,
                     child: Row(
                       children: [
-                        Expanded(child: Text(TCloudLocalizations.of(context).sortName)),
+                        Expanded(
+                          child: Text(TCloudLocalizations.of(context).sortName),
+                        ),
                         if (_sortMode == _SortMode.name)
                           const Icon(Icons.check, size: 18),
                       ],
@@ -1280,7 +1344,9 @@ class _FolderScreenState extends State<FolderScreen> {
                     value: _FolderMenuAction.sortSize,
                     child: Row(
                       children: [
-                        Expanded(child: Text(TCloudLocalizations.of(context).sortSize)),
+                        Expanded(
+                          child: Text(TCloudLocalizations.of(context).sortSize),
+                        ),
                         if (_sortMode == _SortMode.size)
                           const Icon(Icons.check, size: 18),
                       ],
@@ -1290,7 +1356,9 @@ class _FolderScreenState extends State<FolderScreen> {
                     value: _FolderMenuAction.sortType,
                     child: Row(
                       children: [
-                        Expanded(child: Text(TCloudLocalizations.of(context).sortType)),
+                        Expanded(
+                          child: Text(TCloudLocalizations.of(context).sortType),
+                        ),
                         if (_sortMode == _SortMode.type)
                           const Icon(Icons.check, size: 18),
                       ],
@@ -1333,21 +1401,33 @@ class _FolderScreenState extends State<FolderScreen> {
                 child: Row(
                   children: [
                     ChoiceChip(
-                      label: Text(TCloudLocalizations.of(context).filterAllCount(_files.length)),
+                      label: Text(
+                        TCloudLocalizations.of(
+                          context,
+                        ).filterAllCount(_files.length),
+                      ),
                       selected: _mediaFilter == _MediaFilter.all,
                       onSelected: (_) =>
                           setState(() => _mediaFilter = _MediaFilter.all),
                     ),
                     SizedBox(width: 8),
                     ChoiceChip(
-                      label: Text(TCloudLocalizations.of(context).filterPhotosCount(imageCount)),
+                      label: Text(
+                        TCloudLocalizations.of(
+                          context,
+                        ).filterPhotosCount(imageCount),
+                      ),
                       selected: _mediaFilter == _MediaFilter.images,
                       onSelected: (_) =>
                           setState(() => _mediaFilter = _MediaFilter.images),
                     ),
                     SizedBox(width: 8),
                     ChoiceChip(
-                      label: Text(TCloudLocalizations.of(context).filterVideosCount(videoCount)),
+                      label: Text(
+                        TCloudLocalizations.of(
+                          context,
+                        ).filterVideosCount(videoCount),
+                      ),
                       selected: _mediaFilter == _MediaFilter.videos,
                       onSelected: (_) =>
                           setState(() => _mediaFilter = _MediaFilter.videos),
@@ -1359,7 +1439,14 @@ class _FolderScreenState extends State<FolderScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 2),
               child: TextField(
                 controller: _searchController,
-                onChanged: (value) => setState(() => _query = value),
+                onChanged: (value) {
+                  setState(() => _query = value);
+                  _queryDebouncer.run(() {
+                    if (!mounted) return;
+                    setState(() => _appliedQuery = value);
+                  });
+                },
+                onSubmitted: (_) => _queryDebouncer.flush(),
                 decoration: InputDecoration(
                   isDense: true,
                   prefixIcon: const Icon(Icons.search),
@@ -1370,7 +1457,11 @@ class _FolderScreenState extends State<FolderScreen> {
                           tooltip: 'Limpar busca',
                           onPressed: () {
                             _searchController.clear();
-                            setState(() => _query = '');
+                            _queryDebouncer.cancel();
+                            setState(() {
+                              _query = '';
+                              _appliedQuery = '';
+                            });
                           },
                           icon: const Icon(Icons.close),
                         ),
@@ -1428,12 +1519,18 @@ class _FolderScreenState extends State<FolderScreen> {
                               child: TextButton(
                                 onPressed: () {
                                   _searchController.clear();
+                                  _queryDebouncer.cancel();
                                   setState(() {
                                     _query = '';
+                                    _appliedQuery = '';
                                     _mediaFilter = _MediaFilter.all;
                                   });
                                 },
-                                child: Text(TCloudLocalizations.of(context).actionClearSearchFilters),
+                                child: Text(
+                                  TCloudLocalizations.of(
+                                    context,
+                                  ).actionClearSearchFilters,
+                                ),
                               ),
                             ),
                         ],
@@ -1582,51 +1679,82 @@ class _MediaThumbnailState extends State<_MediaThumbnail> {
 
     final instant = _cache.instantPreview(widget.file);
 
-    final Widget child = canShow
-        ? Image.file(
-            File(path),
-            key: ValueKey<String>('full:$path'),
-            fit: BoxFit.cover,
-            filterQuality: FilterQuality.low,
-            gaplessPlayback: true,
-            errorBuilder: (_, _, _) => _instantOrFallback(instant),
-          )
-        : _instantOrFallback(instant);
-
     return SizedBox(
       width: widget.width,
       height: widget.height,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(widget.square ? 0 : 10),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 160),
-              child: child,
-            ),
-            if (widget.showPlay)
-              Center(
-                child: Container(
-                  width: widget.square ? 34 : 28,
-                  height: widget.square ? 34 : 28,
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: .52),
-                    shape: BoxShape.circle,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Decodificar no tamanho exibido evita reservar a foto inteira na
+          // memória para cada miniatura da grade.
+          final ratio = MediaQuery.devicePixelRatioOf(context);
+          final decodeWidth = TCloudImageDecode.edgeForConstraints(
+            constraints,
+            ratio,
+            fallback: widget.width,
+          );
+          final decodeHeight = TCloudImageDecode.edgeFor(
+            constraints.maxHeight,
+            ratio,
+          );
+
+          final Widget child = canShow
+              ? Image.file(
+                  File(path),
+                  key: ValueKey<String>('full:$path'),
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.low,
+                  gaplessPlayback: true,
+                  cacheWidth: decodeWidth,
+                  cacheHeight: decodeHeight,
+                  errorBuilder: (_, _, _) => _instantOrFallback(
+                    instant,
+                    cacheWidth: decodeWidth,
+                    cacheHeight: decodeHeight,
                   ),
-                  child: const Icon(
-                    Icons.play_arrow_rounded,
-                    color: Colors.white,
-                  ),
+                )
+              : _instantOrFallback(
+                  instant,
+                  cacheWidth: decodeWidth,
+                  cacheHeight: decodeHeight,
+                );
+
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(widget.square ? 0 : 10),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 160),
+                  child: child,
                 ),
-              ),
-          ],
-        ),
+                if (widget.showPlay)
+                  Center(
+                    child: Container(
+                      width: widget.square ? 34 : 28,
+                      height: widget.square ? 34 : 28,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: .52),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.play_arrow_rounded,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
 
-  Widget _instantOrFallback(Uint8List? instant) {
+  Widget _instantOrFallback(
+    Uint8List? instant, {
+    int? cacheWidth,
+    int? cacheHeight,
+  }) {
     if (instant != null && instant.isNotEmpty) {
       return Image.memory(
         instant,
@@ -1634,6 +1762,8 @@ class _MediaThumbnailState extends State<_MediaThumbnail> {
         fit: BoxFit.cover,
         filterQuality: FilterQuality.low,
         gaplessPlayback: true,
+        cacheWidth: cacheWidth,
+        cacheHeight: cacheHeight,
       );
     }
 

@@ -233,7 +233,9 @@ class _UpdateScreenState extends State<UpdateScreen> {
                       FilledButton.icon(
                         onPressed: _check,
                         icon: const Icon(Icons.refresh),
-                        label: Text(TCloudLocalizations.of(context).actionRetry),
+                        label: Text(
+                          TCloudLocalizations.of(context).actionRetry,
+                        ),
                       ),
                     ],
                   ),
@@ -263,7 +265,9 @@ class _UpdateScreenState extends State<UpdateScreen> {
                       OutlinedButton.icon(
                         onPressed: _check,
                         icon: const Icon(Icons.refresh),
-                        label: Text(TCloudLocalizations.of(context).updateCheckAgain),
+                        label: Text(
+                          TCloudLocalizations.of(context).updateCheckAgain,
+                        ),
                       ),
                     ],
                   ),
@@ -318,13 +322,17 @@ class _UpdateScreenState extends State<UpdateScreen> {
                         FilledButton.icon(
                           onPressed: _install,
                           icon: const Icon(Icons.install_mobile_outlined),
-                          label: Text(TCloudLocalizations.of(context).updateInstall),
+                          label: Text(
+                            TCloudLocalizations.of(context).updateInstall,
+                          ),
                         )
                       else
                         FilledButton.icon(
                           onPressed: _download,
                           icon: const Icon(Icons.download_outlined),
-                          label: Text(TCloudLocalizations.of(context).updateNow),
+                          label: Text(
+                            TCloudLocalizations.of(context).updateNow,
+                          ),
                         ),
                       const SizedBox(height: 8),
                       const Text(
