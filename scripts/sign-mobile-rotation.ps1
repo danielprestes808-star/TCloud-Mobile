@@ -46,6 +46,23 @@ if (-not [IO.Path]::IsPathRooted($releaseStore)) {
     (Join-Path (Join-Path $root "android\app") $releaseStore)
   )
 }
+# `key.properties` pode apontar para outra unidade (D:\TCloud, E:\TCloud, ...).
+# Quando o caminho absoluto nao existe, usa a copia em `signing/` do repo.
+if (-not (Test-Path -LiteralPath $releaseStore -PathType Leaf)) {
+  $storeName = [IO.Path]::GetFileName($releaseStore)
+  foreach ($candidate in @(
+      (Join-Path $root ("..\signing\" + $storeName)),
+      (Join-Path $root ("signing\" + $storeName))
+    )) {
+    if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+      $releaseStore = [IO.Path]::GetFullPath($candidate)
+      break
+    }
+  }
+}
+if (-not (Test-Path -LiteralPath $releaseStore -PathType Leaf)) {
+  throw "Keystore de release nao encontrado: $releaseStore"
+}
 
 $debugStore = Join-Path $env:USERPROFILE ".android\debug.keystore"
 $lineage = Join-Path $root "release\tcloud-mobile-signing-lineage.bin"

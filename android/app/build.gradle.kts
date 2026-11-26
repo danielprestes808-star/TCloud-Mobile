@@ -21,6 +21,32 @@ val releaseSigningProperties = listOf(
     "storeFile",
     "storePassword",
 )
+
+// `key.properties` guarda o caminho absoluto do keystore, que costuma apontar
+// para outra unidade em checkouts diferentes (D:\TCloud, E:\TCloud, ...).
+// Se o caminho configurado não existir, usamos a cópia versionada em
+// `signing/` do próprio repositório.
+fun resolveStoreFile(raw: String?): File? {
+    val value = raw?.trim().orEmpty()
+    if (value.isEmpty()) return null
+
+    val direct = file(value)
+    if (direct.exists()) return direct
+
+    val name = direct.name
+    return listOf(
+            // Keystore versionado no topo do monorepo (TCloud/signing).
+            rootProject.file("../../signing/$name"),
+            rootProject.file("../signing/$name"),
+            rootProject.file("signing/$name"),
+            file(name),
+        )
+        .firstOrNull { it.exists() } ?: direct
+}
+
+val releaseStoreFile = resolveStoreFile(
+    keystoreProperties.getProperty("storeFile"),
+)
 val hasReleaseSigningConfig = releaseSigningProperties.all {
     !keystoreProperties.getProperty(it).isNullOrBlank()
 }
@@ -51,7 +77,7 @@ android {
             create("release") {
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
-                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storeFile = releaseStoreFile
                 storePassword = keystoreProperties.getProperty("storePassword")
             }
         }
