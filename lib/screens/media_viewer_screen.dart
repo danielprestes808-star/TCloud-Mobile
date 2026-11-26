@@ -6,7 +6,9 @@ import 'package:open_filex/open_filex.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
 
+import '../design_system/tcloud_design_system.dart';
 import '../core/tcloud_logger.dart';
+import '../l10n/app_localizations.dart';
 import '../models/tcloud_file.dart';
 import '../services/tcloud_repository.dart';
 import '../services/thumbnail_cache_service.dart';
@@ -14,6 +16,7 @@ import '../telegram/tdlib_service.dart';
 import '../services/media_cache_policy.dart';
 import '../services/cast_service.dart';
 import 'package:flutter_chrome_cast/flutter_chrome_cast.dart';
+import '../widgets/tcloud_feedback.dart';
 
 class MediaViewerScreen extends StatefulWidget {
   const MediaViewerScreen({super.key, required this.file, this.files});
@@ -32,6 +35,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   final _thumbs = ThumbnailCacheService.instance;
 
   late final PageController _pages;
+  final TransformationController _imageTransform = TransformationController();
   late List<TCloudFile> _items;
   late int _index;
 
@@ -61,7 +65,10 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   bool _autoPlayNext = true;
   bool _loopVideo = false;
   bool _completionHandled = false;
+  bool _zoomed = false;
+  bool _showSwipeHint = false;
   Timer? _hideTimer;
+  Timer? _swipeHintTimer;
 
   TCloudFile get _file => _items[_index];
 
@@ -81,7 +88,22 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     }
     _pages = PageController(initialPage: _index);
     unawaited(_loadPlaybackPreferences().then((_) => _prepare(_file)));
+    unawaited(_showSwipeHintIfNeeded());
     _prewarmAround();
+  }
+
+  Future<void> _showSwipeHintIfNeeded() async {
+    if (_items.length < 2) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('tcloud:viewer-swipe-hint-v1') ?? false) return;
+    if (!mounted) return;
+    setState(() => _showSwipeHint = true);
+    _swipeHintTimer?.cancel();
+    _swipeHintTimer = Timer(const Duration(seconds: 4), () {
+      if (!mounted) return;
+      setState(() => _showSwipeHint = false);
+      unawaited(prefs.setBool('tcloud:viewer-swipe-hint-v1', true));
+    });
   }
 
   Future<void> _loadPlaybackPreferences() async {
@@ -103,11 +125,13 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   @override
   void dispose() {
     _hideTimer?.cancel();
+    _swipeHintTimer?.cancel();
     final c = _video;
     c?.removeListener(_onVideoChanged);
     unawaited(_saveVideoPosition());
     unawaited(c?.dispose());
     _pages.dispose();
+    _imageTransform.dispose();
     super.dispose();
   }
 
@@ -401,6 +425,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
         _path = path;
         _loading = false;
       });
+      _scheduleHide();
     } catch (e) {
       debugPrint('TCloud player: $e');
       if (!mounted ||
@@ -499,11 +524,23 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   Future<void> _changePage(int index) async {
     if (index == _index) return;
     unawaited(_saveVideoPosition());
+    if (_showSwipeHint) {
+      _swipeHintTimer?.cancel();
+      unawaited(
+        SharedPreferences.getInstance().then(
+          (prefs) => prefs.setBool('tcloud:viewer-swipe-hint-v1', true),
+        ),
+      );
+    }
     if (!mounted) return;
     setState(() {
       _index = index;
       _dismissOffset = 0;
+      _zoomed = false;
+      _imageTransform.value = Matrix4.identity();
+      _showSwipeHint = false;
     });
+    _swipeHintTimer?.cancel();
     await _prepare(_file);
     _prewarmAround();
   }
@@ -632,13 +669,11 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     }
   }
 
-  void _message(String text) => ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(text), duration: const Duration(seconds: 2)),
-  );
+  void _message(String text) => showTCloudSnack(context, text);
 
   void _scheduleHide() {
     _hideTimer?.cancel();
-    if (_video?.value.isPlaying != true) return;
+    if (_video?.value.isPlaying == false) return;
     _hideTimer = Timer(const Duration(seconds: 3), () {
       if (mounted) setState(() => _controlsVisible = false);
     });
@@ -648,6 +683,16 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     _hideTimer?.cancel();
     setState(() => _controlsVisible = !_controlsVisible);
     if (_controlsVisible) _scheduleHide();
+  }
+
+  void _toggleZoom() {
+    setState(() {
+      _zoomed = !_zoomed;
+      _imageTransform.value = _zoomed
+          ? (Matrix4.identity()..scaleByDouble(2, 2, 1, 1))
+          : Matrix4.identity();
+    });
+    _scheduleHide();
   }
 
   Future<void> _togglePlay() async {
@@ -878,6 +923,35 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
             ),
             _top(),
             if (_file.isVideo) _bottom(),
+            if (_showSwipeHint)
+              IgnorePointer(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 96),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: .64),
+                          borderRadius: BorderRadius.circular(
+                            TCloudDesign.radiusXl,
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: TCloudDesign.spaceLg,
+                            vertical: TCloudDesign.spaceSm,
+                          ),
+                          child: Text(
+                            TCloudLocalizations.of(context).viewerSwipeHint,
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             if (_seekVisible) _seekOverlay(),
             if (_actionBusy)
               const IgnorePointer(
@@ -896,6 +970,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     if (_file.isVideo) return _videoWidget();
     if (_path != null && File(_path!).existsSync()) {
       return InteractiveViewer(
+        transformationController: _imageTransform,
         maxScale: 5,
         child: Center(child: Image.file(File(_path!), fit: BoxFit.contain)),
       );
@@ -1070,6 +1145,17 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                     '${_index + 1}/${_items.length}',
                     style: const TextStyle(color: Colors.white70),
                   ),
+                  if (_file.isImage)
+                    IconButton(
+                      tooltip: _zoomed
+                          ? TCloudLocalizations.of(context).viewerZoomReset
+                          : TCloudLocalizations.of(context).viewerZoomIn,
+                      onPressed: _toggleZoom,
+                      icon: Icon(
+                        _zoomed ? Icons.zoom_out_map : Icons.zoom_in,
+                        color: Colors.white,
+                      ),
+                    ),
                   if (_file.isVideo || _file.isImage)
                     IconButton(
                       tooltip: 'Transmitir para TV',
@@ -1160,10 +1246,10 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                               ),
                               IconButton(
                                 onPressed: _togglePlay,
-                                padding: const EdgeInsets.all(4),
+                                padding: EdgeInsets.zero,
                                 constraints: const BoxConstraints(
-                                  minWidth: 38,
-                                  minHeight: 38,
+                                  minWidth: TCloudDesign.minTouchTarget,
+                                  minHeight: TCloudDesign.minTouchTarget,
                                 ),
                                 icon: Icon(
                                   v.isPlaying

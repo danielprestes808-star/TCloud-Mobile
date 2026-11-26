@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../design_system/tcloud_design_system.dart';
 import '../core/tcloud_logger.dart';
 import '../core/tcloud_theme.dart';
+import '../widgets/tcloud_feedback.dart';
 import '../telegram/tdlib_service.dart';
 import '../telegram/telegram_config.dart';
 import '../services/account_service.dart';
@@ -141,7 +143,8 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     }
     if (!mounted || lastFailure == null) return;
-    ScaffoldMessenger.of(context).showSnackBar(
+    showTCloudSnackBar(
+      context,
       const SnackBar(
         content: Text(
           'Seu perfil foi salvo neste aparelho. A conexão com a nuvem será tentada novamente.',
@@ -341,7 +344,8 @@ class _LoginScreenState extends State<LoginScreen> {
     final match = RegExp(r'\b\d{4,10}\b').firstMatch(text);
 
     if (match == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         const SnackBar(
           content: Text(
             'Nenhum codigo do Telegram foi encontrado na area de transferencia.',
@@ -682,13 +686,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   height: 72,
                   decoration: BoxDecoration(
                     color: TCloudTheme.primary.withValues(alpha: .12),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(TCloudDesign.radiusSm),
                     border: Border.all(
                       color: TCloudTheme.primary.withValues(alpha: .28),
                     ),
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(TCloudDesign.radiusSm),
                     child: Image.asset('assets/brand/tcloud-logo.png'),
                   ),
                 ),
@@ -746,7 +750,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.red.withValues(alpha: .08),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(TCloudDesign.radiusMd),
                     border: Border.all(
                       color: Colors.red.withValues(alpha: .18),
                     ),
@@ -769,7 +773,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       backgroundColor: TCloudTheme.primary,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(
+                          TCloudDesign.radiusLg,
+                        ),
                       ),
                     ),
                     child: _busy

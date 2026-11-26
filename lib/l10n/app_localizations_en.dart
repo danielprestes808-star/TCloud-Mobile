@@ -51,6 +51,9 @@ class TCloudLocalizationsEn extends TCloudLocalizations {
   String get actionSelectAll => 'Select all';
 
   @override
+  String get actionMoreOptions => 'More';
+
+  @override
   String get actionDone => 'Done';
 
   @override
@@ -67,6 +70,41 @@ class TCloudLocalizationsEn extends TCloudLocalizations {
 
   @override
   String get navSettings => 'Settings';
+
+  @override
+  String get settingsPrivacy => 'Privacy';
+
+  @override
+  String get searchScopeAllFolders => 'Searching all folders';
+
+  @override
+  String get searchScopeThisDevice => 'Searching this device';
+
+  @override
+  String get searchScopeThisFolder => 'Searching this folder';
+
+  @override
+  String get selectionOnboardingTitle => 'Selecting files';
+
+  @override
+  String get selectionOnboardingStepOne =>
+      'Tap Select to start selecting multiple items.';
+
+  @override
+  String get selectionOnboardingStepTwo =>
+      'Tap items to select them; use the actions below to organize or share.';
+
+  @override
+  String get actionNext => 'Next';
+
+  @override
+  String get viewerSwipeHint => 'Swipe sideways to view the next item';
+
+  @override
+  String get viewerZoomIn => 'Zoom in';
+
+  @override
+  String get viewerZoomReset => 'Fit to screen';
 
   @override
   String get filterPeriod => 'Period';

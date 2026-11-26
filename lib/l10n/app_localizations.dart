@@ -184,6 +184,12 @@ abstract class TCloudLocalizations {
   /// **'Selecionar tudo'**
   String get actionSelectAll;
 
+  /// No description provided for @actionMoreOptions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais'**
+  String get actionMoreOptions;
+
   /// No description provided for @actionDone.
   ///
   /// In pt, this message translates to:
@@ -219,6 +225,72 @@ abstract class TCloudLocalizations {
   /// In pt, this message translates to:
   /// **'Ajustes'**
   String get navSettings;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Privacidade'**
+  String get settingsPrivacy;
+
+  /// No description provided for @searchScopeAllFolders.
+  ///
+  /// In pt, this message translates to:
+  /// **'Busca em todas as pastas'**
+  String get searchScopeAllFolders;
+
+  /// No description provided for @searchScopeThisDevice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Busca neste dispositivo'**
+  String get searchScopeThisDevice;
+
+  /// No description provided for @searchScopeThisFolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Busca nesta pasta'**
+  String get searchScopeThisFolder;
+
+  /// No description provided for @selectionOnboardingTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seleção de arquivos'**
+  String get selectionOnboardingTitle;
+
+  /// No description provided for @selectionOnboardingStepOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque em Selecionar para ativar a seleção em lote.'**
+  String get selectionOnboardingStepOne;
+
+  /// No description provided for @selectionOnboardingStepTwo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque nos itens para selecioná-los; use as ações abaixo para organizar ou compartilhar.'**
+  String get selectionOnboardingStepTwo;
+
+  /// No description provided for @actionNext.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo'**
+  String get actionNext;
+
+  /// No description provided for @viewerSwipeHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arraste para o lado para ver o próximo item'**
+  String get viewerSwipeHint;
+
+  /// No description provided for @viewerZoomIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ampliar'**
+  String get viewerZoomIn;
+
+  /// No description provided for @viewerZoomReset.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajustar à tela'**
+  String get viewerZoomReset;
 
   /// No description provided for @filterPeriod.
   ///

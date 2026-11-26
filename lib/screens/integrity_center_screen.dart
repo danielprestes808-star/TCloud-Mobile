@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../design_system/tcloud_design_system.dart';
 import '../core/tcloud_theme.dart';
 import '../models/tcloud_file.dart';
 import '../models/tcloud_folder.dart';
@@ -125,7 +126,7 @@ class _IntegrityCenterScreenState extends State<IntegrityCenterScreen> {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: TCloudTheme.surface,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(TCloudDesign.radiusXl),
               border: Border.all(color: TCloudTheme.border),
             ),
             child: Column(

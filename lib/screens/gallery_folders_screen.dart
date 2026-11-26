@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../core/tcloud_theme.dart';
+import '../l10n/app_localizations.dart';
 import '../models/tcloud_folder.dart';
 import '../services/tcloud_repository.dart';
+import '../widgets/tcloud_states.dart';
 import 'folder_screen.dart';
 
 class GalleryFoldersScreen extends StatefulWidget {
@@ -156,42 +158,28 @@ class _GalleryFoldersScreenState extends State<GalleryFoldersScreen> {
             if (_loading)
               const SliverFillRemaining(
                 hasScrollBody: false,
-                child: Center(child: CircularProgressIndicator()),
+                child: TCloudSkeletonList(),
               )
             else if (visible.isEmpty)
               SliverFillRemaining(
                 hasScrollBody: false,
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(28),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          query.isEmpty
-                              ? Icons.photo_library_outlined
-                              : Icons.search_off_rounded,
-                          size: 52,
-                          color: TCloudTheme.textSecondary,
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          query.isEmpty
-                              ? 'Nenhuma pasta da galeria ainda'
-                              : 'Nenhuma pasta encontrada',
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          query.isEmpty
-                              ? 'As pastas aparecem aqui durante o backup da galeria.'
-                              : 'Tente pesquisar usando outro nome.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: TCloudTheme.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
+                child: TCloudEmptyState(
+                  icon: query.isEmpty
+                      ? Icons.photo_library_outlined
+                      : Icons.search_off_rounded,
+                  title: query.isEmpty
+                      ? 'Nenhuma pasta da galeria ainda'
+                      : 'Nenhuma pasta encontrada',
+                  message: query.isEmpty
+                      ? 'As pastas aparecem aqui durante o backup da galeria.'
+                      : 'Tente pesquisar usando outro nome.',
+                  actionLabel: query.isEmpty ? null : 'Limpar busca',
+                  onAction: query.isEmpty
+                      ? null
+                      : () {
+                          _search.clear();
+                          setState(() => _query = '');
+                        },
                 ),
               )
             else if (_grid)
@@ -232,10 +220,15 @@ class _GalleryFoldersScreenState extends State<GalleryFoldersScreen> {
                           ? '$sources pastas unificadas'
                           : 'Álbum da galeria',
                     ),
-                    trailing: IconButton(
-                      tooltip: 'Mais opções',
-                      onPressed: () => _options(folder),
-                      icon: const Icon(Icons.more_vert_rounded),
+                    trailing: Tooltip(
+                      message: 'Mais opções',
+                      child: TextButton.icon(
+                        onPressed: () => _options(folder),
+                        icon: const Icon(Icons.more_vert_rounded, size: 20),
+                        label: Text(
+                          TCloudLocalizations.of(context).actionMoreOptions,
+                        ),
+                      ),
                     ),
                     onTap: () => _open(folder),
                   );
@@ -282,10 +275,15 @@ class _GalleryFolderCard extends StatelessWidget {
                     size: 38,
                   ),
                   const Spacer(),
-                  IconButton(
-                    tooltip: 'Mais opções',
-                    onPressed: onOptions,
-                    icon: const Icon(Icons.more_vert_rounded),
+                  Tooltip(
+                    message: 'Mais opções',
+                    child: TextButton.icon(
+                      onPressed: onOptions,
+                      icon: const Icon(Icons.more_vert_rounded, size: 20),
+                      label: Text(
+                        TCloudLocalizations.of(context).actionMoreOptions,
+                      ),
+                    ),
                   ),
                 ],
               ),

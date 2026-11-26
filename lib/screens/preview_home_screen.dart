@@ -48,6 +48,8 @@ import '../services/tcloud_foundation5_bridge.dart';
 
 import '../widgets/tcloud_language_selector.dart';
 import '../widgets/tcloud_theme_selector.dart';
+import '../widgets/tcloud_feedback.dart';
+import '../widgets/tcloud_states.dart';
 
 // TCLOUD_MOBILE_THEME_CONTROL_202
 class PreviewHomeScreen extends StatefulWidget {
@@ -101,6 +103,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
   Set<String> _resumableVideoIds = <String>{};
   bool _showMediaSearch = false;
   String _mediaQuery = '';
+  bool _selectModeEnabled = false;
 
   List<TCloudFolder> _folders = <TCloudFolder>[];
   List<TCloudFile> _media = <TCloudFile>[];
@@ -113,7 +116,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
   final Set<int> _selectedMediaIds = <int>{};
   Set<int> _homeVisibleFileIds = <int>{};
 
-  bool get _mediaSelectionMode => _selectedMediaIds.isNotEmpty;
+  bool get _mediaSelectionMode =>
+      _selectModeEnabled || _selectedMediaIds.isNotEmpty;
 
   final ScrollController _mediaScrollController = ScrollController();
   final Debouncer _searchDebouncer = Debouncer();
@@ -692,7 +696,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
       });
     } on Object catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(content: Text('Não foi possível carregar as pessoas: $error')),
       );
     }
@@ -966,7 +971,10 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
   }
 
   void _clearMediaSelection() {
-    setState(_selectedMediaIds.clear);
+    setState(() {
+      _selectedMediaIds.clear();
+      _selectModeEnabled = false;
+    });
   }
 
   void _selectAllVisibleHomeFiles() {
@@ -982,9 +990,11 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
       }
     }
     await _loadFavorites();
+    unawaited(HapticFeedback.mediumImpact());
     _clearMediaSelection();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
+    showTCloudSnackBar(
+      context,
       SnackBar(content: Text('${selected.length} item(ns) favoritado(s).')),
     );
   }
@@ -1020,7 +1030,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
       await OpenFilex.open(path);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(content: Text('Não foi possível abrir ${file.name}: $error')),
       );
     }
@@ -1125,7 +1136,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
 
       if (!mounted) return created;
 
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(
             TCloudLocalizations.of(context).successFolderCreated(name),
@@ -1137,7 +1149,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
     } catch (error) {
       if (!mounted) return null;
 
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(
             '${TCloudLocalizations.of(context).errorCreateFolder} $error',
@@ -1228,6 +1241,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
   ) async {
     try {
       await _repo.moveFiles(files, destination);
+      unawaited(HapticFeedback.mediumImpact());
 
       _clearMediaSelection();
 
@@ -1235,7 +1249,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(
             '${files.length} arquivo(s) movido(s) '
@@ -1246,9 +1261,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Nao foi possivel mover: $error')));
+      showTCloudSnack(context, 'Nao foi possivel mover: $error');
     }
   }
 
@@ -1301,6 +1314,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
 
     try {
       await _repo.deleteFiles(selected);
+      unawaited(HapticFeedback.mediumImpact());
 
       _clearMediaSelection();
 
@@ -1308,7 +1322,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(TCloudLocalizations.of(context).successFilesDeleted),
         ),
@@ -1316,7 +1331,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(
             '${TCloudLocalizations.of(context).errorDelete} $error',
@@ -1423,7 +1439,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(content: Text('Nao foi possivel compartilhar: $error')),
       );
     }
@@ -1438,7 +1455,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
       await TdlibService.instance.shareFile(path, mimeType: file.mimeType);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(content: Text('Não foi possível compartilhar: $error')),
       );
     }
@@ -1452,12 +1470,14 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
       );
       await _loadOffline();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(content: Text('${file.name} está disponível offline.')),
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(content: Text('Não foi possível baixar: $error')),
       );
     }
@@ -1537,7 +1557,9 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
       final added = await _libraryPrefs.toggleFavorite(file);
       await _loadFavorites();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      unawaited(HapticFeedback.selectionClick());
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(
             added ? 'Adicionado aos favoritos.' : 'Removido dos favoritos.',
@@ -1548,6 +1570,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
     if (action == 'trash') {
       await _libraryPrefs.moveToTrash([file]);
       await _loadTrash();
+      unawaited(HapticFeedback.mediumImpact());
     }
     if (action == 'restore') {
       await _libraryPrefs.restoreFromTrash([file]);
@@ -1587,7 +1610,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
 
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
+    showTCloudSnackBar(
+      context,
       SnackBar(
         content: Text(
           TCloudLocalizations.of(
@@ -1725,7 +1749,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
 
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
+    showTCloudSnackBar(
+      context,
       SnackBar(
         content: Text(
           paths.length == 1
@@ -1814,19 +1839,22 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
       final paths = action == 'pdf' && pdf != null ? <String>[pdf] : images;
       await _uploadPaths(paths, destination);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(content: Text('Documento salvo em ${destination.title}.')),
       );
     } on PlatformException catch (error) {
       if (!mounted || error.code == 'CANCELLED') return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text('Nao foi possivel digitalizar: ${error.message}'),
         ),
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(content: Text('Nao foi possivel digitalizar: $error')),
       );
     } finally {
@@ -1909,7 +1937,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
 
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
+    showTCloudSnackBar(
+      context,
       SnackBar(
         content: Text('${paths.length} arquivo(s) recebido(s) pelo TCloud.'),
       ),
@@ -1966,12 +1995,14 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(content: Text(message), duration: const Duration(seconds: 8)),
       );
     } on GallerySyncRateLimitException catch (error) {
       if (!mounted || !showResult) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(_sync.rateLimitMessage(error.until)),
           duration: const Duration(seconds: 8),
@@ -1983,7 +2014,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(
             limitedUntil != null
@@ -2013,7 +2045,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
     final permission = await TdlibService.instance.requestMediaPermission();
     if (!permission) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         const SnackBar(
           content: Text(
             'Permita o acesso a fotos e videos para ativar o backup.',
@@ -2025,7 +2058,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
     if (_folders.isEmpty) await _loadFolders();
     if (!mounted) return;
     if (_folders.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         const SnackBar(
           content: Text(
             'Nao foi possivel localizar o armazenamento do TCloud.',
@@ -2047,7 +2081,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
     if (!mounted) return;
     setState(() {});
     unawaited(_refreshBackupOverview());
-    ScaffoldMessenger.of(context).showSnackBar(
+    showTCloudSnackBar(
+      context,
       const SnackBar(
         content: Text(
           'Backup ativado. As pastas da galeria serao organizadas automaticamente no TCloud.',
@@ -2311,7 +2346,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
     if (!mounted) return;
 
     if (count == 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         const SnackBar(
           content: Text('Nao ha backups rastreados para desfazer.'),
         ),
@@ -2353,7 +2389,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
       await _loadFolders();
       await _loadMedia();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(
             '$removed copia(s) removida(s). Os originais do celular foram mantidos.',
@@ -2363,7 +2400,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
       setState(() {});
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(content: Text('Falha ao desfazer backup: $error')),
       );
     }
@@ -2433,13 +2471,12 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Pasta renomeada para "$name".')));
+      showTCloudSnack(context, 'Pasta renomeada para "$name".');
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(content: Text('Nao foi possivel renomear: $error')),
       );
     }
@@ -2447,7 +2484,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
 
   Future<void> _deleteAlbum(TCloudFolder folder) async {
     if (folder.isGeneral) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         const SnackBar(
           content: Text('A pasta Geral do Telegram nao pode ser excluida.'),
         ),
@@ -2494,13 +2532,12 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Pasta excluida.')));
+      showTCloudSnack(context, 'Pasta excluida.');
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(content: Text('Nao foi possivel excluir a pasta: $error')),
       );
     }
@@ -2732,7 +2769,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
       case 'visibility':
         await _libraryPrefs.setAlbumHidden(folder, !hiddenFromBackup);
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
+        showTCloudSnackBar(
+          context,
           SnackBar(
             content: Text(
               hiddenFromBackup
@@ -2849,7 +2887,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
       await _loadOffline();
       if (!mounted || cancelled) return;
       Navigator.of(context, rootNavigator: true).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(
             failed == 0
@@ -2861,7 +2900,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
     } catch (error) {
       if (!mounted || cancelled) return;
       Navigator.of(context, rootNavigator: true).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(content: Text('Não foi possível baixar a pasta: $error')),
       );
     } finally {
@@ -3076,7 +3116,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
 
   Widget _mediaPage() {
     if (_loadingFolders && _folders.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const TCloudSkeletonList();
     }
 
     final duplicateKeys = <String, int>{};
@@ -3379,7 +3419,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                 return SizedBox(
                   width: 168,
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(TCloudDesign.radiusMd),
                     child: _HomeThumbnail(
                       file: file,
                       repo: _repo,
@@ -3412,23 +3452,49 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.only(bottom: 110),
                     children: [
-                      const SizedBox(height: 120),
-                      Icon(
-                        _mediaQuery.isEmpty
+                      const SizedBox(height: 72),
+                      TCloudEmptyState(
+                        icon: _mediaQuery.isEmpty
                             ? Icons.photo_library_outlined
                             : Icons.search_off_outlined,
-                        size: 54,
-                        color: TCloudTheme.textSecondary,
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        _mediaQuery.isEmpty
+                        title: _mediaQuery.isEmpty
                             ? _homeFilesFilter == 'Todos'
-                                  ? 'Suas fotos e vídeos aparecerão aqui.'
-                                  : 'Nenhum item encontrado neste filtro.'
-                            : 'Nenhum resultado encontrado.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: TCloudTheme.textSecondary),
+                                  ? 'Sua galeria está vazia'
+                                  : 'Nenhum item encontrado'
+                            : TCloudLocalizations.of(context).emptyNoResults,
+                        message: _mediaQuery.isEmpty
+                            ? 'Suas fotos e vídeos aparecerão aqui.'
+                            : 'Tente outro termo ou limpe os filtros.',
+                        actionLabel:
+                            _mediaQuery.isNotEmpty ||
+                                _homeFilesFilter != 'Todos' ||
+                                _homeDateFilter != 'Qualquer data' ||
+                                _homeSizeFilter != 'Qualquer tamanho' ||
+                                _homePersonFilterId != null
+                            ? TCloudLocalizations.of(
+                                context,
+                              ).actionClearSearchFilters
+                            : null,
+                        onAction:
+                            _mediaQuery.isNotEmpty ||
+                                _homeFilesFilter != 'Todos' ||
+                                _homeDateFilter != 'Qualquer data' ||
+                                _homeSizeFilter != 'Qualquer tamanho' ||
+                                _homePersonFilterId != null
+                            ? () {
+                                _folderSearchController.clear();
+                                setState(() {
+                                  _mediaQuery = '';
+                                  _folderQuery = '';
+                                  _homeFilesFilter = 'Todos';
+                                  _homeDateFilter = 'Qualquer data';
+                                  _homeSizeFilter = 'Qualquer tamanho';
+                                  _homePersonFilterId = null;
+                                  _homePersonFilterName = null;
+                                  _homePersonFileIdentities = <String>{};
+                                });
+                              }
+                            : null,
                       ),
                     ],
                   )
@@ -3589,7 +3655,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
 
                 if (!context.mounted) return;
 
-                ScaffoldMessenger.of(context).showSnackBar(
+                showTCloudSnackBar(
+                  context,
                   const SnackBar(
                     content: Text(
                       'Removido da lista offline. O arquivo continua no TCloud.',
@@ -3640,7 +3707,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: TCloudTheme.surface,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(TCloudDesign.radiusSm),
                   border: Border.all(color: TCloudTheme.border),
                 ),
                 child: Row(
@@ -3650,7 +3717,9 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                       height: 44,
                       decoration: BoxDecoration(
                         color: TCloudTheme.primary.withValues(alpha: .10),
-                        borderRadius: BorderRadius.circular(7),
+                        borderRadius: BorderRadius.circular(
+                          TCloudDesign.radiusSm,
+                        ),
                       ),
                       child: Icon(
                         Icons.cloud_sync_outlined,
@@ -3967,7 +4036,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                         if (dialogContext.mounted) Navigator.pop(dialogContext);
                         if (mounted) {
                           setState(() {});
-                          ScaffoldMessenger.of(this.context).showSnackBar(
+                          showTCloudSnackBar(
+                            this.context,
                             const SnackBar(
                               content: Text(
                                 'Dispositivo conectado com segurança.',
@@ -4122,7 +4192,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
       devices = await TCloudDeviceAuth.instance.devices();
     } catch (failure) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        showTCloudSnackBar(
+          context,
           SnackBar(content: Text('$failure'.replaceFirst('Bad state: ', ''))),
         );
       }
@@ -4190,16 +4261,11 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                                           setSheetState(() {});
                                         } catch (failure) {
                                           if (sheetContext.mounted) {
-                                            ScaffoldMessenger.of(
+                                            showTCloudSnack(
                                               sheetContext,
-                                            ).showSnackBar(
-                                              SnackBar(
-                                                content: Text(
-                                                  '$failure'.replaceFirst(
-                                                    'Bad state: ',
-                                                    '',
-                                                  ),
-                                                ),
+                                              '$failure'.replaceFirst(
+                                                'Bad state: ',
+                                                '',
                                               ),
                                             );
                                           }
@@ -4264,6 +4330,63 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
     );
   }
 
+  Future<void> _enableMediaSelection() async {
+    final prefs = await SharedPreferences.getInstance();
+    const onboardingKey = 'tcloud:home-selection-onboarding-v1';
+    if (!(prefs.getBool(onboardingKey) ?? false) && mounted) {
+      var step = 0;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: Text(
+              TCloudLocalizations.of(context).selectionOnboardingTitle,
+            ),
+            content: Text(
+              step == 0
+                  ? TCloudLocalizations.of(context).selectionOnboardingStepOne
+                  : TCloudLocalizations.of(context).selectionOnboardingStepTwo,
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(TCloudLocalizations.of(context).actionNotNow),
+              ),
+              FilledButton(
+                onPressed: () {
+                  if (step == 0) {
+                    setDialogState(() => step = 1);
+                  } else {
+                    Navigator.pop(dialogContext);
+                  }
+                },
+                child: Text(
+                  step == 0
+                      ? TCloudLocalizations.of(context).actionNext
+                      : TCloudLocalizations.of(context).actionDone,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      await prefs.setBool(onboardingKey, true);
+    }
+    if (mounted) setState(() => _selectModeEnabled = true);
+  }
+
+  Future<void> _showGlobalSearch() async {
+    final file = await showSearch<TCloudFile?>(
+      context: context,
+      delegate: _TCloudGlobalSearchDelegate(
+        files: _allFiles
+            .where((item) => !_trash.contains(item.contentIdentity))
+            .toList(growable: false),
+      ),
+    );
+    if (file != null && mounted) await _openHomeFile(file, _allFiles);
+  }
+
   Widget _settingsPage() {
     Widget section(String title, List<Widget> children) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
@@ -4284,7 +4407,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
           Container(
             decoration: BoxDecoration(
               color: TCloudTheme.surface,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(TCloudDesign.radiusSm),
               border: Border.all(color: TCloudTheme.border),
             ),
             clipBehavior: Clip.antiAlias,
@@ -4350,7 +4473,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: TCloudTheme.surface,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(TCloudDesign.radiusSm),
                   border: Border.all(color: TCloudTheme.border),
                 ),
                 child: Row(
@@ -4570,7 +4693,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                     if (mounted) setState(() {});
                   } catch (failure) {
                     if (!mounted) return;
-                    ScaffoldMessenger.of(this.context).showSnackBar(
+                    showTCloudSnackBar(
+                      this.context,
                       SnackBar(
                         content: Text(
                           '$failure'.replaceFirst('Bad state: ', ''),
@@ -4685,9 +4809,13 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                 onTap: corePaired ? null : _showDevicePairing,
               ),
             ]),
-            section('APARÊNCIA', [const TCloudThemeSelector()]),
-            section('IDIOMA', [const TCloudLanguageSelector()]),
-            section('PRIVACIDADE', [
+            section(TCloudLocalizations.of(context).settingsAppearance, [
+              const TCloudThemeSelector(),
+            ]),
+            section(TCloudLocalizations.of(context).settingsLanguage, [
+              const TCloudLanguageSelector(),
+            ]),
+            section(TCloudLocalizations.of(context).settingsPrivacy, [
               SwitchListTile(
                 secondary: const Icon(Icons.screenshot_monitor_outlined),
                 title: const Text('Proteger conteúdo na tela'),
@@ -4729,7 +4857,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                       await TdlibService.instance.openDocumentProvider();
                     } catch (error) {
                       if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      showTCloudSnackBar(
+                        context,
                         SnackBar(
                           content: Text(
                             'Não foi possível abrir o seletor: $error',
@@ -5040,6 +5169,24 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                     },
                     onSubmitted: _rememberHomeSearch,
                   ),
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      left: TCloudDesign.spaceSm,
+                      top: TCloudDesign.spaceXs,
+                    ),
+                    child: Text(
+                      _deviceSpace == 'all'
+                          ? TCloudLocalizations.of(
+                              context,
+                            ).searchScopeAllFolders
+                          : TCloudLocalizations.of(
+                              context,
+                            ).searchScopeThisDevice,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: TCloudTheme.textSecondary,
+                      ),
+                    ),
+                  ),
                   if (_folderQuery.isEmpty &&
                       _homeSearchHistory.isNotEmpty) ...[
                     const SizedBox(height: 10),
@@ -5074,7 +5221,9 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                           style: FilledButton.styleFrom(
                             minimumSize: const Size.fromHeight(48),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(7),
+                              borderRadius: BorderRadius.circular(
+                                TCloudDesign.radiusSm,
+                              ),
                             ),
                           ),
                         ),
@@ -5088,7 +5237,9 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size.fromHeight(48),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(7),
+                              borderRadius: BorderRadius.circular(
+                                TCloudDesign.radiusSm,
+                              ),
                             ),
                           ),
                         ),
@@ -5155,7 +5306,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                   ),
                   decoration: BoxDecoration(
                     color: TCloudTheme.surfaceSoft,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(TCloudDesign.radiusXl),
                   ),
                   child: Row(
                     children: [
@@ -5356,10 +5507,15 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        trailing: IconButton(
-                          tooltip: 'Opções da pasta $displayTitle',
-                          onPressed: () => _showAlbumActions(folder),
-                          icon: const Icon(Icons.more_vert_rounded),
+                        trailing: Tooltip(
+                          message: 'Opções da pasta $displayTitle',
+                          child: TextButton.icon(
+                            onPressed: () => _showAlbumActions(folder),
+                            icon: const Icon(Icons.more_vert_rounded, size: 20),
+                            label: Text(
+                              TCloudLocalizations.of(context).actionMoreOptions,
+                            ),
+                          ),
                         ),
                         onLongPress: () => _showAlbumActions(folder),
                         onTap: () async {
@@ -5422,14 +5578,22 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                     return SizedBox(
                       width: 190,
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(
+                          TCloudDesign.radiusSm,
+                        ),
                         child: _HomeThumbnail(
                           file: file,
                           repo: _repo,
                           selected: _selectedMediaIds.contains(file.fileId),
                           hidePreview: _hideHomePreviews,
                           onLongPress: () => _toggleMediaSelection(file),
-                          onTap: () => _openHomeFile(file, continueWatching),
+                          onTap: () {
+                            if (_mediaSelectionMode) {
+                              _toggleMediaSelection(file);
+                              return;
+                            }
+                            _openHomeFile(file, continueWatching);
+                          },
                         ),
                       ),
                     );
@@ -5496,7 +5660,9 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                           right: 5,
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(
+                            TCloudDesign.radiusSm,
+                          ),
                           child: _HomeThumbnail(
                             key: ValueKey<String>(
                               'home-media:${f.chatId}:${f.messageThreadId}:${f.messageId}:${f.fileId}',
@@ -5671,10 +5837,31 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
               ),
             ),
           if (filteredFiles.isEmpty)
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(18, 16, 18, 130),
-                child: Text('Nenhum arquivo encontrado neste filtro.'),
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: 260,
+                child: TCloudEmptyState(
+                  icon: Icons.search_off_rounded,
+                  title: TCloudLocalizations.of(context).emptyNoResults,
+                  message: 'Ajuste a busca ou remova os filtros ativos.',
+                  actionLabel: TCloudLocalizations.of(
+                    context,
+                  ).actionClearSearchFilters,
+                  onAction: () {
+                    _folderSearchController.clear();
+                    setState(() {
+                      _folderQuery = '';
+                      _mediaQuery = '';
+                      _homeDateFilter = 'Qualquer data';
+                      _homeSizeFilter = 'Qualquer tamanho';
+                      _homePersonFilterId = null;
+                      _homePersonFilterName = null;
+                      _homePersonFileIdentities = <String>{};
+                      _homeFilesFilter = 'Todos';
+                      _filesFilter = 'Todos';
+                    });
+                  },
+                ),
               ),
             )
           else
@@ -5824,6 +6011,17 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                     setState(() => _folderQuery = value.trim());
                   });
                 },
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(
+                TCloudLocalizations.of(context).searchScopeAllFolders,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: TCloudTheme.textSecondary,
+                ),
               ),
             ),
           ),
@@ -6061,21 +6259,20 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
   }
 
   Widget _body() {
-    switch (_currentIndex) {
-      case 1:
-        return _filesPage();
-      case 2:
-        return _transfersPage();
-      case 3:
-        return _settingsPage();
-      case 4:
-        return _offlinePage();
-      case 5:
-        return const FaceGroupsScreen.library();
-      case 0:
-      default:
-        return _deviceSpace == 'all' ? _mediaPage() : _tcloudGalleryHomePage();
-    }
+    return IndexedStack(
+      index: _currentIndex,
+      children: [
+        IndexedStack(
+          index: _deviceSpace == 'all' ? 0 : 1,
+          children: [_mediaPage(), _tcloudGalleryHomePage()],
+        ),
+        _filesPage(),
+        _transfersPage(),
+        _settingsPage(),
+        _offlinePage(),
+        const FaceGroupsScreen.library(),
+      ],
+    );
   }
 
   Future<void> _openDeviceSpace({required bool phone}) async {
@@ -6102,22 +6299,8 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
       _showMediaSearch;
 
   void _openSection(int index) {
-    if (index == _currentIndex && index != 0) return;
-
-    setState(() {
-      _currentIndex = index;
-
-      if (index == 0) {
-        _deviceSpace = 'all';
-        _selectedFolderKey = 'all';
-        _mediaQuery = '';
-        _showMediaSearch = false;
-      }
-    });
-
-    if (index == 0) {
-      unawaited(_loadMedia());
-    }
+    if (index == _currentIndex) return;
+    setState(() => _currentIndex = index);
   }
 
   int get _selectedNavigationIndex => switch (_currentIndex) {
@@ -6192,19 +6375,28 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                 )
               : null,
           toolbarHeight: 60,
-          title: Text(switch (_currentIndex) {
-            0 when _deviceSpace == 'phone' => 'Meu telefone',
-            0 when _deviceSpace == 'computer' => 'Meu computador',
-            0 => 'Fotos',
-            1 => TCloudLabels.files,
-            2 => 'Transferências',
-            3 => TCloudLabels.settings,
-            4 => TCloudLabels.offline,
-            5 => 'Pessoas',
-            _ => 'TCloud',
-          }, style: const TextStyle(fontWeight: FontWeight.w700)),
+          title: Text(
+            _mediaSelectionMode && _currentIndex == 0
+                ? TCloudLocalizations.of(
+                    context,
+                  ).selectedCount(_selectedMediaIds.length)
+                : switch (_currentIndex) {
+                    0 when _deviceSpace == 'phone' => 'Meu telefone',
+                    0 when _deviceSpace == 'computer' => 'Meu computador',
+                    0 => TCloudLocalizations.of(context).navPhotos,
+                    1 => TCloudLocalizations.of(context).navFiles,
+                    2 => TCloudLocalizations.of(context).navTransfers,
+                    3 => TCloudLocalizations.of(context).navSettings,
+                    4 => TCloudLabels.offline,
+                    5 => TCloudLocalizations.of(context).navPeople,
+                    _ => 'TCloud',
+                  },
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
           actions: [
-            if (_currentIndex == 0 && _deviceSpace == 'all')
+            if (_currentIndex == 0 &&
+                _deviceSpace == 'all' &&
+                !_mediaSelectionMode)
               IconButton(
                 tooltip: _showMediaSearch
                     ? 'Fechar pesquisa'
@@ -6226,6 +6418,17 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                       ? Icons.search_off_rounded
                       : Icons.search_rounded,
                 ),
+              ),
+            IconButton(
+              tooltip: TCloudLocalizations.of(context).actionSearch,
+              onPressed: _showGlobalSearch,
+              icon: const Icon(Icons.manage_search_rounded),
+            ),
+            if (_currentIndex == 0 && _deviceSpace == 'all')
+              IconButton(
+                tooltip: TCloudLocalizations.of(context).actionSelect,
+                onPressed: _enableMediaSelection,
+                icon: const Icon(Icons.checklist_rounded),
               ),
             if (_currentIndex == 0 || _currentIndex == 1)
               if (_syncingGallery)
@@ -6277,35 +6480,107 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
             : NavigationBar(
                 selectedIndex: _selectedNavigationIndex,
                 onDestinationSelected: _selectNavigationDestination,
-                destinations: const [
+                destinations: [
                   NavigationDestination(
                     icon: Icon(Icons.photo_library_outlined),
                     selectedIcon: Icon(Icons.photo_library_rounded),
-                    label: 'Fotos',
+                    label: TCloudLocalizations.of(context).navPhotos,
                   ),
                   NavigationDestination(
                     icon: Icon(Icons.folder_outlined),
                     selectedIcon: Icon(Icons.folder_rounded),
-                    label: 'Arquivos',
+                    label: TCloudLocalizations.of(context).navFiles,
                   ),
                   NavigationDestination(
                     icon: Icon(Icons.people_outline_rounded),
                     selectedIcon: Icon(Icons.people_rounded),
-                    label: 'Pessoas',
+                    label: TCloudLocalizations.of(context).navPeople,
                   ),
                   NavigationDestination(
                     icon: Icon(Icons.swap_vert_rounded),
                     selectedIcon: Icon(Icons.swap_vert_circle_rounded),
-                    label: 'Transferências',
+                    label: TCloudLocalizations.of(context).navTransfers,
                   ),
                   NavigationDestination(
                     icon: Icon(Icons.settings_outlined),
                     selectedIcon: Icon(Icons.settings_rounded),
-                    label: 'Ajustes',
+                    label: TCloudLocalizations.of(context).navSettings,
                   ),
                 ],
               ),
       ),
+    );
+  }
+}
+
+class _TCloudGlobalSearchDelegate extends SearchDelegate<TCloudFile?> {
+  _TCloudGlobalSearchDelegate({required this.files});
+
+  final List<TCloudFile> files;
+
+  List<TCloudFile> get _results {
+    final normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) return const <TCloudFile>[];
+    return files
+        .where(
+          (file) =>
+              file.name.toLowerCase().contains(normalized) ||
+              file.kind.toLowerCase().contains(normalized) ||
+              (file.mimeType?.toLowerCase().contains(normalized) ?? false),
+        )
+        .take(100)
+        .toList(growable: false);
+  }
+
+  @override
+  List<Widget> buildActions(BuildContext context) => [
+    if (query.isNotEmpty)
+      IconButton(
+        tooltip: TCloudLocalizations.of(context).actionClear,
+        onPressed: () => query = '',
+        icon: const Icon(Icons.close_rounded),
+      ),
+  ];
+
+  @override
+  Widget buildLeading(BuildContext context) => IconButton(
+    tooltip: TCloudLocalizations.of(context).actionClose,
+    onPressed: () => close(context, null),
+    icon: const Icon(Icons.arrow_back_rounded),
+  );
+
+  @override
+  Widget buildResults(BuildContext context) => _buildResultList(context);
+
+  @override
+  Widget buildSuggestions(BuildContext context) => _buildResultList(context);
+
+  Widget _buildResultList(BuildContext context) {
+    final results = _results;
+    if (query.trim().isNotEmpty && results.isEmpty) {
+      return TCloudEmptyState(
+        icon: Icons.search_off_rounded,
+        title: TCloudLocalizations.of(context).emptyNoResults,
+        message: TCloudLocalizations.of(context).searchScopeAllFolders,
+      );
+    }
+    return ListView.builder(
+      itemCount: results.length,
+      itemBuilder: (context, index) {
+        final file = results[index];
+        return ListTile(
+          leading: Icon(
+            file.isImage
+                ? Icons.image_outlined
+                : file.isVideo
+                ? Icons.movie_outlined
+                : Icons.insert_drive_file_outlined,
+          ),
+          title: Text(file.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Text(file.kind),
+          onTap: () => close(context, file),
+        );
+      },
     );
   }
 }
@@ -6367,7 +6642,7 @@ class _PairingQrScannerScreenState extends State<_PairingQrScannerScreen> {
               height: 250,
               decoration: BoxDecoration(
                 border: Border.all(color: Colors.white, width: 3),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(TCloudDesign.radiusSm),
               ),
             ),
           ),
@@ -6428,7 +6703,7 @@ class _MediaSelectionHotbar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: BoxDecoration(
           color: TCloudTheme.surface.withValues(alpha: .98),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(TCloudDesign.radiusSm),
           border: Border.all(color: TCloudTheme.border),
           boxShadow: const [
             BoxShadow(
@@ -6517,7 +6792,7 @@ class _StorageMetricCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: TCloudTheme.surfaceSoft,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(TCloudDesign.radiusSm),
         border: Border.all(color: TCloudTheme.border),
       ),
       child: Column(
@@ -6738,7 +7013,7 @@ class _FolderAlbumCardState extends State<_FolderAlbumCard> {
         : '${_items.length} ${_items.length == 1 ? 'item' : 'itens'}';
 
     return InkWell(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(TCloudDesign.radiusSm),
       onTap: widget.onTap,
       onLongPress: widget.onLongPress,
       child: Column(
@@ -6746,7 +7021,7 @@ class _FolderAlbumCardState extends State<_FolderAlbumCard> {
         children: [
           Expanded(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(TCloudDesign.radiusSm),
               child: Container(
                 width: double.infinity,
                 color: TCloudTheme.surface,
@@ -6818,15 +7093,15 @@ class _DeviceSpaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: TCloudTheme.surface,
-    borderRadius: BorderRadius.circular(8),
+    borderRadius: BorderRadius.circular(TCloudDesign.radiusSm),
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(TCloudDesign.radiusSm),
       child: Container(
         constraints: const BoxConstraints(minHeight: 132),
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(TCloudDesign.radiusSm),
           border: Border.all(color: TCloudTheme.border),
         ),
         child: Column(
@@ -6837,7 +7112,7 @@ class _DeviceSpaceCard extends StatelessWidget {
               height: 42,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: .13),
-                borderRadius: BorderRadius.circular(7),
+                borderRadius: BorderRadius.circular(TCloudDesign.radiusSm),
               ),
               child: Icon(icon, color: color),
             ),
@@ -6892,7 +7167,7 @@ class _DriveFolderTile extends StatelessWidget {
       child: Card(
         margin: EdgeInsets.zero,
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(TCloudDesign.radiusSm),
           onTap: onTap,
           onLongPress: onOptions,
           child: Padding(
@@ -6929,10 +7204,15 @@ class _DriveFolderTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Mais opções',
-                  onPressed: onOptions,
-                  icon: const Icon(Icons.more_vert_rounded),
+                Tooltip(
+                  message: 'Mais opções',
+                  child: TextButton.icon(
+                    onPressed: onOptions,
+                    icon: const Icon(Icons.more_vert_rounded, size: 20),
+                    label: Text(
+                      TCloudLocalizations.of(context).actionMoreOptions,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -6988,7 +7268,7 @@ class _DriveFileTile extends StatelessWidget {
         height: 42,
         decoration: BoxDecoration(
           color: color.withValues(alpha: .10),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(TCloudDesign.radiusLg),
         ),
         child: Icon(icon, color: color),
       ),
@@ -6999,10 +7279,13 @@ class _DriveFileTile extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      trailing: IconButton(
-        tooltip: 'Mais opções',
-        onPressed: onOptions,
-        icon: const Icon(Icons.more_vert_rounded),
+      trailing: Tooltip(
+        message: 'Mais opções',
+        child: TextButton.icon(
+          onPressed: onOptions,
+          icon: const Icon(Icons.more_vert_rounded, size: 20),
+          label: Text(TCloudLocalizations.of(context).actionMoreOptions),
+        ),
       ),
       isThreeLine: false,
       onTap: onTap,
@@ -7063,7 +7346,7 @@ class _HomeFileGridTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: TCloudTheme.surface,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(TCloudDesign.radiusSm),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -7326,7 +7609,9 @@ class _HomeThumbnailState extends State<_HomeThumbnail> {
                       ),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: .68),
-                        borderRadius: BorderRadius.circular(5),
+                        borderRadius: BorderRadius.circular(
+                          TCloudDesign.radiusXs,
+                        ),
                       ),
                       child: Text(
                         duration,

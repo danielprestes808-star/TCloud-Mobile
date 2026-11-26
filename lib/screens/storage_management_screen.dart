@@ -2,11 +2,14 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../design_system/tcloud_design_system.dart';
 import '../core/tcloud_theme.dart';
 import '../models/tcloud_file.dart';
 import '../services/media_cache_policy.dart';
 import '../services/tcloud_repository.dart';
 import '../services/thumbnail_cache_service.dart';
+import '../widgets/tcloud_feedback.dart';
+import '../widgets/tcloud_states.dart';
 
 class StorageManagementScreen extends StatefulWidget {
   const StorageManagementScreen({super.key});
@@ -106,7 +109,8 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
       await _loadStorageStats();
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(
             'Cache liberado: ${_formatBytes(beforeBytes)} foram recuperados.',
@@ -116,7 +120,8 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text('Erro ao limpar cache: $e'),
           backgroundColor: Colors.redAccent,
@@ -136,7 +141,8 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
       await _loadStorageStats();
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: const Text(
             'Armazenamento do Telegram/TDLib otimizado com sucesso.',
@@ -146,7 +152,8 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text('Erro na otimização: $e'),
           backgroundColor: Colors.redAccent,
@@ -166,16 +173,18 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
       await _repo.removeOffline(file);
       await _loadStorageStats();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text('${file.name} removido do armazenamento offline.'),
         ),
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
+      showTCloudSnackBar(
         context,
-      ).showSnackBar(SnackBar(content: Text('Falha ao remover arquivo: $e')));
+        SnackBar(content: Text('Falha ao remover arquivo: $e')),
+      );
     }
   }
 
@@ -225,7 +234,8 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
     if (!mounted) return;
     setState(() => _clearingOffline = false);
     if (failures.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text('$removed arquivo(s) removido(s) do aparelho.'),
           backgroundColor: TCloudTheme.success,
@@ -274,7 +284,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const TCloudSkeletonList()
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
               children: [
@@ -310,7 +320,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: TCloudTheme.surface,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(TCloudDesign.radiusXl),
                     border: Border.all(color: TCloudTheme.border),
                   ),
                   child: Column(
@@ -324,7 +334,9 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
                               color: TCloudTheme.primary.withValues(
                                 alpha: 0.15,
                               ),
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(
+                                TCloudDesign.radiusXl,
+                              ),
                             ),
                             child: Icon(
                               Icons.pie_chart_rounded,
@@ -362,7 +374,9 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
                       const SizedBox(height: 18),
                       // Barra de progresso segmentada
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(
+                          TCloudDesign.radiusXs,
+                        ),
                         child: SizedBox(
                           height: 8,
                           child: totalUsed == 0
@@ -424,7 +438,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
                 Container(
                   decoration: BoxDecoration(
                     color: TCloudTheme.surface,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(TCloudDesign.radiusXl),
                     border: Border.all(color: TCloudTheme.border),
                   ),
                   child: Column(
@@ -434,7 +448,9 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: Colors.amber.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(
+                              TCloudDesign.radiusMd,
+                            ),
                           ),
                           child: const Icon(
                             Icons.cleaning_services_rounded,
@@ -466,7 +482,9 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: TCloudTheme.primary.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(
+                              TCloudDesign.radiusMd,
+                            ),
                           ),
                           child: Icon(
                             Icons.auto_awesome_rounded,
@@ -534,7 +552,9 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: TCloudTheme.surface,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(
+                        TCloudDesign.radiusXl,
+                      ),
                       border: Border.all(color: TCloudTheme.border),
                     ),
                     child: Column(
@@ -568,7 +588,9 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
                   Container(
                     decoration: BoxDecoration(
                       color: TCloudTheme.surface,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(
+                        TCloudDesign.radiusXl,
+                      ),
                       border: Border.all(color: TCloudTheme.border),
                     ),
                     child: ListView.separated(

@@ -2,10 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../design_system/tcloud_design_system.dart';
 import '../core/tcloud_theme.dart';
 import '../l10n/app_localizations.dart';
 import '../services/gallery_sync_service.dart';
 import '../services/tcloud_repository.dart';
+import '../widgets/tcloud_feedback.dart';
+import '../widgets/tcloud_states.dart';
 
 class SyncQueueScreen extends StatefulWidget {
   const SyncQueueScreen({super.key});
@@ -71,7 +74,8 @@ class _SyncQueueScreenState extends State<SyncQueueScreen> {
       await _refresh();
       if (!mounted) return;
       final l10n = TCloudLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(
             '${l10n.syncQueueTitle}: '
@@ -127,7 +131,7 @@ class _SyncQueueScreenState extends State<SyncQueueScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const TCloudSkeletonList()
           : RefreshIndicator(
               onRefresh: _refresh,
               child: ListView(
@@ -137,7 +141,9 @@ class _SyncQueueScreenState extends State<SyncQueueScreen> {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: TCloudTheme.surface,
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(
+                        TCloudDesign.radiusXl,
+                      ),
                       border: Border.all(color: TCloudTheme.border),
                     ),
                     child: Column(
@@ -152,7 +158,9 @@ class _SyncQueueScreenState extends State<SyncQueueScreen> {
                               color: Theme.of(
                                 context,
                               ).colorScheme.errorContainer,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(
+                                TCloudDesign.radiusLg,
+                              ),
                             ),
                             child: Text(
                               _error!,

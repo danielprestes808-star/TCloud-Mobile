@@ -2,10 +2,13 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../design_system/tcloud_design_system.dart';
 import '../core/image_decode.dart';
 import '../core/tcloud_theme.dart';
 import '../models/tcloud_file.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/tcloud_feedback.dart';
+import '../widgets/tcloud_states.dart';
 import '../services/face_grouping_service.dart';
 import '../services/thumbnail_cache_service.dart';
 import 'media_viewer_screen.dart';
@@ -99,7 +102,8 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
         _pendingScan = false;
         _error = null;
       });
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(content: Text(TCloudLocalizations.of(context).faceDeleted)),
       );
     } catch (error) {
@@ -246,7 +250,8 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
           _cancelRequested = false;
           _pauseRequested = false;
         });
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        showTCloudSnackBar(
+          context,
           SnackBar(
             content: Text(TCloudLocalizations.of(context).faceAlbumEmpty),
           ),
@@ -288,7 +293,8 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
         _pendingScan = pendingScan;
       });
       if (result.paused) {
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        showTCloudSnackBar(
+          context,
           SnackBar(
             content: Text(TCloudLocalizations.of(context).faceAnalysisPaused),
           ),
@@ -296,7 +302,8 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
         return;
       }
       if (result.cancelled) {
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        showTCloudSnackBar(
+          context,
           SnackBar(
             content: Text(
               TCloudLocalizations.of(context).faceAnalysisInterrupted,
@@ -313,9 +320,7 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
         if (result.unmatchedCount > 0)
           '${result.unmatchedCount} item(ns) sem pessoa identificada',
       ];
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(details.join(' • '))));
+      showTCloudSnack(context, details.join(' • '));
     } catch (error) {
       if (!mounted) return;
       final pendingScan = await _service.hasPendingScan(_scanScope);
@@ -377,7 +382,7 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: TCloudTheme.surfaceSoft,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(TCloudDesign.radiusLg),
               ),
               child: const Padding(
                 padding: EdgeInsets.all(12),
@@ -461,7 +466,7 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
             ),
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const TCloudSkeletonList()
                 : _groups.isEmpty
                 ? _emptyState()
                 : GridView.builder(
@@ -498,34 +503,15 @@ class _FaceGroupsScreenState extends State<FaceGroupsScreen> {
   Widget _emptyState() {
     final mediaCount = _images.length + _videos.length;
     final downloaded = _downloadedMediaCount;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.face_retouching_natural_outlined,
-              size: 52,
-              color: TCloudTheme.textSecondary,
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'Ainda não há grupos de pessoas',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              mediaCount == 0
-                  ? 'Este álbum ainda não contém fotos ou vídeos para analisar.'
-                  : '$mediaCount foto(s) e vídeo(s) no álbum. '
-                        '$downloaded já está(ão) neste aparelho.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: TCloudTheme.textSecondary),
-            ),
-          ],
-        ),
-      ),
+    return TCloudEmptyState(
+      icon: Icons.face_retouching_natural_outlined,
+      title: 'Ainda não há grupos de pessoas',
+      message: mediaCount == 0
+          ? 'Este álbum ainda não contém fotos ou vídeos para analisar.'
+          : '$mediaCount foto(s) e vídeo(s) no álbum. '
+                '$downloaded já está(ão) neste aparelho.',
+      actionLabel: TCloudLocalizations.of(context).faceAnalyze,
+      onAction: _analyze,
     );
   }
 
@@ -714,7 +700,8 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
       if (mounted) Navigator.pop(context);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(
             '${TCloudLocalizations.of(context).errorRename} $error',
@@ -729,7 +716,8 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
         .where((group) => group.id != _group.id)
         .toList();
     if (candidates.isEmpty) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(TCloudLocalizations.of(context).faceNoOtherGroup),
         ),
@@ -770,7 +758,8 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
       if (mounted) Navigator.pop(context);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(
             '${TCloudLocalizations.of(context).errorCombineGroups} $error',
@@ -785,7 +774,8 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
         .where((group) => group.id != _group.id)
         .toList();
     if (candidates.isEmpty) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(TCloudLocalizations.of(context).faceNoOtherPerson),
         ),
@@ -840,7 +830,8 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(
             '${TCloudLocalizations.of(context).errorMoveItems} $error',
@@ -859,7 +850,8 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
       if (updated.isNotEmpty) setState(() => _group = updated.first);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(
             '${TCloudLocalizations.of(context).errorUpdateGroup} $error',
@@ -907,7 +899,8 @@ class _FacePersonScreenState extends State<_FacePersonScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      showTCloudSnackBar(
+        context,
         SnackBar(
           content: Text(
             '${TCloudLocalizations.of(context).errorSplitPhotos} $error',

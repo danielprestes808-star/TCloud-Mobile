@@ -51,6 +51,9 @@ class TCloudLocalizationsEs extends TCloudLocalizations {
   String get actionSelectAll => 'Seleccionar todo';
 
   @override
+  String get actionMoreOptions => 'Más';
+
+  @override
   String get actionDone => 'Listo';
 
   @override
@@ -67,6 +70,42 @@ class TCloudLocalizationsEs extends TCloudLocalizations {
 
   @override
   String get navSettings => 'Ajustes';
+
+  @override
+  String get settingsPrivacy => 'Privacidad';
+
+  @override
+  String get searchScopeAllFolders => 'Búsqueda en todas las carpetas';
+
+  @override
+  String get searchScopeThisDevice => 'Búsqueda en este dispositivo';
+
+  @override
+  String get searchScopeThisFolder => 'Búsqueda en esta carpeta';
+
+  @override
+  String get selectionOnboardingTitle => 'Selección de archivos';
+
+  @override
+  String get selectionOnboardingStepOne =>
+      'Toca Seleccionar para activar la selección múltiple.';
+
+  @override
+  String get selectionOnboardingStepTwo =>
+      'Toca los elementos para seleccionarlos; usa las acciones de abajo para organizarlos o compartirlos.';
+
+  @override
+  String get actionNext => 'Siguiente';
+
+  @override
+  String get viewerSwipeHint =>
+      'Desliza hacia un lado para ver el siguiente elemento';
+
+  @override
+  String get viewerZoomIn => 'Ampliar';
+
+  @override
+  String get viewerZoomReset => 'Ajustar a la pantalla';
 
   @override
   String get filterPeriod => 'Período';
