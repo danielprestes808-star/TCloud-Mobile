@@ -867,6 +867,162 @@ abstract class TCloudLocalizations {
   /// In pt, this message translates to:
   /// **'Separar {count} item(ns)'**
   String faceSplitSelected(int count);
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seguir o sistema'**
+  String get languageSystem;
+
+  /// No description provided for @languagePortuguese.
+  ///
+  /// In pt, this message translates to:
+  /// **'Português'**
+  String get languagePortuguese;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In pt, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageSpanish.
+  ///
+  /// In pt, this message translates to:
+  /// **'Español'**
+  String get languageSpanish;
+
+  /// No description provided for @languageDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha o idioma dos textos do TCloud.'**
+  String get languageDescription;
+
+  /// No description provided for @syncQueueTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sincronização'**
+  String get syncQueueTitle;
+
+  /// No description provided for @actionRefreshQueue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar fila'**
+  String get actionRefreshQueue;
+
+  /// No description provided for @syncStateStalled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sincronização demorando mais que o normal'**
+  String get syncStateStalled;
+
+  /// No description provided for @syncStateRunning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sincronizando agora'**
+  String get syncStateRunning;
+
+  /// No description provided for @syncStatePending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arquivos aguardando'**
+  String get syncStatePending;
+
+  /// No description provided for @syncStateIdle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo em dia'**
+  String get syncStateIdle;
+
+  /// No description provided for @syncProgressCounts.
+  ///
+  /// In pt, this message translates to:
+  /// **'{done} de {total} concluído(s) · {uploaded} enviado(s)'**
+  String syncProgressCounts(int done, int total, int uploaded);
+
+  /// No description provided for @syncPendingBackground.
+  ///
+  /// In pt, this message translates to:
+  /// **'{pending} arquivo(s) na fila de segundo plano'**
+  String syncPendingBackground(int pending);
+
+  /// No description provided for @syncFailuresNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'{failed} com falha; o TCloud tentará novamente automaticamente.'**
+  String syncFailuresNotice(int failed);
+
+  /// No description provided for @syncSpeed.
+  ///
+  /// In pt, this message translates to:
+  /// **'{perMinute} arquivo(s)/min'**
+  String syncSpeed(String perMinute);
+
+  /// No description provided for @syncEta.
+  ///
+  /// In pt, this message translates to:
+  /// **'cerca de {minutes} min restantes'**
+  String syncEta(int minutes);
+
+  /// No description provided for @syncStalledDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'O item atual será preservado na fila e retomado automaticamente sem recomeçar os concluídos.'**
+  String get syncStalledDetail;
+
+  /// No description provided for @syncRetrying.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sincronizando...'**
+  String get syncRetrying;
+
+  /// No description provided for @actionRetrySync.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar sincronizar novamente'**
+  String get actionRetrySync;
+
+  /// No description provided for @syncQueueFilesHeader.
+  ///
+  /// In pt, this message translates to:
+  /// **'ARQUIVOS'**
+  String get syncQueueFilesHeader;
+
+  /// No description provided for @syncQueueEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum arquivo aguardando'**
+  String get syncQueueEmpty;
+
+  /// No description provided for @syncItemFallbackName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arquivo'**
+  String get syncItemFallbackName;
+
+  /// No description provided for @syncItemQueued.
+  ///
+  /// In pt, this message translates to:
+  /// **'na fila'**
+  String get syncItemQueued;
+
+  /// No description provided for @errorRefreshQueue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível atualizar a fila.'**
+  String get errorRefreshQueue;
+
+  /// No description provided for @errorSyncFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível sincronizar.'**
+  String get errorSyncFailed;
+
+  /// No description provided for @syncResultSummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'{uploaded} enviado(s), {failed} com falha e {pending} pendente(s).'**
+  String syncResultSummary(int uploaded, int failed, int pending);
 }
 
 class _TCloudLocalizationsDelegate

@@ -425,4 +425,95 @@ class TCloudLocalizationsEs extends TCloudLocalizations {
   String faceSplitSelected(int count) {
     return 'Separar $count elemento(s)';
   }
+
+  @override
+  String get languageSystem => 'Seguir el sistema';
+
+  @override
+  String get languagePortuguese => 'Português';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languageDescription => 'Elige el idioma de los textos de TCloud.';
+
+  @override
+  String get syncQueueTitle => 'Sincronización';
+
+  @override
+  String get actionRefreshQueue => 'Actualizar cola';
+
+  @override
+  String get syncStateStalled => 'Sincronización más lenta de lo normal';
+
+  @override
+  String get syncStateRunning => 'Sincronizando ahora';
+
+  @override
+  String get syncStatePending => 'Archivos en espera';
+
+  @override
+  String get syncStateIdle => 'Todo al día';
+
+  @override
+  String syncProgressCounts(int done, int total, int uploaded) {
+    return '$done de $total concluido(s) · $uploaded enviado(s)';
+  }
+
+  @override
+  String syncPendingBackground(int pending) {
+    return '$pending archivo(s) en la cola en segundo plano';
+  }
+
+  @override
+  String syncFailuresNotice(int failed) {
+    return '$failed con fallo; TCloud volverá a intentarlo automáticamente.';
+  }
+
+  @override
+  String syncSpeed(String perMinute) {
+    return '$perMinute archivo(s)/min';
+  }
+
+  @override
+  String syncEta(int minutes) {
+    return 'cerca de $minutes min restantes';
+  }
+
+  @override
+  String get syncStalledDetail =>
+      'El elemento actual se conserva en la cola y se reanuda automáticamente sin reiniciar los concluidos.';
+
+  @override
+  String get syncRetrying => 'Sincronizando...';
+
+  @override
+  String get actionRetrySync => 'Intentar sincronizar de nuevo';
+
+  @override
+  String get syncQueueFilesHeader => 'ARCHIVOS';
+
+  @override
+  String get syncQueueEmpty => 'Ningún archivo en espera';
+
+  @override
+  String get syncItemFallbackName => 'Archivo';
+
+  @override
+  String get syncItemQueued => 'en la cola';
+
+  @override
+  String get errorRefreshQueue => 'No se pudo actualizar la cola.';
+
+  @override
+  String get errorSyncFailed => 'No se pudo sincronizar.';
+
+  @override
+  String syncResultSummary(int uploaded, int failed, int pending) {
+    return '$uploaded enviado(s), $failed con fallo y $pending pendiente(s).';
+  }
 }

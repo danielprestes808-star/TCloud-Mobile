@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'l10n/app_localizations.dart';
 import 'screens/login_screen.dart';
+import 'services/locale_controller.dart';
 
 import 'theme/tcloud_brand_theme.dart';
 
@@ -17,12 +18,16 @@ class TCloudApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       // TCLOUD_THEME_ROOT_EXACT_203
-      animation: TCloudThemeController.instance,
+      animation: Listenable.merge([
+        TCloudThemeController.instance,
+        TCloudLocaleController.instance,
+      ]),
       builder: (context, _) {
         final controller = TCloudThemeController.instance;
         return MaterialApp(
           darkTheme: TCloudBrandTheme.fromPreset(controller.preset),
           themeMode: controller.mode,
+          locale: TCloudLocaleController.instance.locale,
           title: 'TCloud',
           debugShowCheckedModeBanner: false,
           theme: TCloudBrandTheme.fromPreset(controller.preset),

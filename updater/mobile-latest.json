@@ -1,8 +1,8 @@
 {
-  "version": "1.1.48",
-  "versionCode": 129,
-  "apkUrl": "https://github.com/danielprestes808-star/TCloud-Releases/releases/download/mobile-v1.1.48/TCloud-Mobile-1.1.48-Android.apk",
-  "sha256": "7d910274b94b6e231d2795c977dc846a923116a46e0b4c1b437fe09446282c44",
-  "notes": "Busca da tela inicial e das pastas agrupada por 250 ms antes de refiltrar a biblioteca; miniaturas decodificadas no tamanho exibido, com menos memoria e engasgos em grades grandes.",
+  "version": "1.1.49",
+  "versionCode": 130,
+  "apkUrl": "https://github.com/danielprestes808-star/TCloud-Releases/releases/download/mobile-v1.1.49/TCloud-Mobile-1.1.49-Android.apk",
+  "sha256": "3f3621f6e99841cd9d3137d5548ca39c7418f6ae293f10b5151ca6c6e75d792f",
+  "notes": "Diagnostico com buffer de erros, seletor de idioma em Ajustes, escala de fonte respeitada, selecao por arraste sem refiltrar a pasta e APK cerca de 100 MB menor.",
   "mandatory": false
 }

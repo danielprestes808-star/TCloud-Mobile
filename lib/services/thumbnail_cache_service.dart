@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/tcloud_logger.dart';
 import '../models/tcloud_file.dart';
 import '../telegram/tdlib_service.dart';
 import 'tcloud_repository.dart';
@@ -102,7 +103,14 @@ class ThumbnailCacheService {
             await _rememberPath(key, generated);
             return generated;
           }
-        } catch (_) {}
+        } catch (error, stack) {
+          TCloudLogger.instance.caught(
+            'thumbnails',
+            'Miniatura de vídeo não pôde ser gerada',
+            error,
+            stack,
+          );
+        }
       }
     }
     return null;

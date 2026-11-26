@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../core/tcloud_logger.dart';
 import '../models/tcloud_file.dart';
 import '../telegram/tdlib_service.dart';
 import 'tcloud_repository.dart';
@@ -86,6 +87,13 @@ class MediaCachePolicy {
           }),
         );
       }
-    } catch (_) {}
+    } catch (error, stack) {
+      TCloudLogger.instance.caught(
+        'cache-policy',
+        'Pré-baixa de mídia sob demanda não pôde ser agendada',
+        error,
+        stack,
+      );
+    }
   }
 }

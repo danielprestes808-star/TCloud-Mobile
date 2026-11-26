@@ -6,6 +6,7 @@ import 'package:open_filex/open_filex.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
 
+import '../core/tcloud_logger.dart';
 import '../models/tcloud_file.dart';
 import '../services/tcloud_repository.dart';
 import '../services/thumbnail_cache_service.dart';
@@ -245,7 +246,14 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
         return;
       }
       setState(() => _previewPath = preview);
-    } catch (_) {}
+    } catch (error, stack) {
+      TCloudLogger.instance.caught(
+        'media-viewer',
+        'Prévia local não pôde ser resolvida',
+        error,
+        stack,
+      );
+    }
   }
 
   Future<VideoPlayerController> _networkController(TCloudFile file) async {

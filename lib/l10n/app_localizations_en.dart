@@ -423,4 +423,95 @@ class TCloudLocalizationsEn extends TCloudLocalizations {
   String faceSplitSelected(int count) {
     return 'Split $count item(s)';
   }
+
+  @override
+  String get languageSystem => 'Follow the system';
+
+  @override
+  String get languagePortuguese => 'Português';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languageDescription => 'Choose the language used by TCloud.';
+
+  @override
+  String get syncQueueTitle => 'Synchronization';
+
+  @override
+  String get actionRefreshQueue => 'Refresh queue';
+
+  @override
+  String get syncStateStalled => 'Synchronization slower than usual';
+
+  @override
+  String get syncStateRunning => 'Syncing now';
+
+  @override
+  String get syncStatePending => 'Files waiting';
+
+  @override
+  String get syncStateIdle => 'All up to date';
+
+  @override
+  String syncProgressCounts(int done, int total, int uploaded) {
+    return '$done of $total done · $uploaded uploaded';
+  }
+
+  @override
+  String syncPendingBackground(int pending) {
+    return '$pending file(s) in the background queue';
+  }
+
+  @override
+  String syncFailuresNotice(int failed) {
+    return '$failed failed; TCloud will retry automatically.';
+  }
+
+  @override
+  String syncSpeed(String perMinute) {
+    return '$perMinute file(s)/min';
+  }
+
+  @override
+  String syncEta(int minutes) {
+    return 'about $minutes min left';
+  }
+
+  @override
+  String get syncStalledDetail =>
+      'The current item stays in the queue and resumes automatically without restarting finished ones.';
+
+  @override
+  String get syncRetrying => 'Syncing...';
+
+  @override
+  String get actionRetrySync => 'Try syncing again';
+
+  @override
+  String get syncQueueFilesHeader => 'FILES';
+
+  @override
+  String get syncQueueEmpty => 'No file waiting';
+
+  @override
+  String get syncItemFallbackName => 'File';
+
+  @override
+  String get syncItemQueued => 'queued';
+
+  @override
+  String get errorRefreshQueue => 'Could not refresh the queue.';
+
+  @override
+  String get errorSyncFailed => 'Could not sync.';
+
+  @override
+  String syncResultSummary(int uploaded, int failed, int pending) {
+    return '$uploaded uploaded, $failed failed and $pending pending.';
+  }
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../core/tcloud_theme.dart';
+import '../l10n/app_localizations.dart';
 import '../services/gallery_sync_service.dart';
 import '../services/tcloud_repository.dart';
 
@@ -50,7 +51,8 @@ class _SyncQueueScreenState extends State<SyncQueueScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Não foi possível atualizar a fila: $error';
+        _error =
+            '${TCloudLocalizations.of(context).errorRefreshQueue} ($error)';
       });
     } finally {
       _refreshing = false;
@@ -68,17 +70,21 @@ class _SyncQueueScreenState extends State<SyncQueueScreen> {
       final result = await _sync.syncNow(folders);
       await _refresh();
       if (!mounted) return;
+      final l10n = TCloudLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Sincronização: ${result.uploaded} enviado(s), '
-            '${result.failed} com falha e ${result.pending} pendente(s).',
+            '${l10n.syncQueueTitle}: '
+            '${l10n.syncResultSummary(result.uploaded, result.failed, result.pending)}',
           ),
         ),
       );
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = 'Não foi possível sincronizar: $error');
+      setState(
+        () => _error =
+            '${TCloudLocalizations.of(context).errorSyncFailed} ($error)',
+      );
     } finally {
       if (mounted) setState(() => _retrying = false);
     }
@@ -111,10 +117,10 @@ class _SyncQueueScreenState extends State<SyncQueueScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sincronização'),
+        title: Text(TCloudLocalizations.of(context).syncQueueTitle),
         actions: [
           IconButton(
-            tooltip: 'Atualizar fila',
+            tooltip: TCloudLocalizations.of(context).actionRefreshQueue,
             onPressed: _refreshing ? null : _refresh,
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -160,12 +166,12 @@ class _SyncQueueScreenState extends State<SyncQueueScreen> {
                         ],
                         Text(
                           stalled
-                              ? 'Sincronização demorando mais que o normal'
+                              ? TCloudLocalizations.of(context).syncStateStalled
                               : running
-                              ? 'Sincronizando agora'
+                              ? TCloudLocalizations.of(context).syncStateRunning
                               : pending > 0
-                              ? 'Arquivos aguardando'
-                              : 'Tudo em dia',
+                              ? TCloudLocalizations.of(context).syncStatePending
+                              : TCloudLocalizations.of(context).syncStateIdle,
                           style: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
@@ -176,27 +182,33 @@ class _SyncQueueScreenState extends State<SyncQueueScreen> {
                         const SizedBox(height: 10),
                         Text(
                           total > 0
-                              ? '$done de $total concluído(s) · $uploaded enviado(s)'
-                              : '$pending arquivo(s) na fila de segundo plano',
+                              ? TCloudLocalizations.of(
+                                  context,
+                                ).syncProgressCounts(done, total, uploaded)
+                              : TCloudLocalizations.of(
+                                  context,
+                                ).syncPendingBackground(pending),
                           style: TextStyle(color: TCloudTheme.textSecondary),
                         ),
                         if (failed > 0)
                           Text(
-                            '$failed com falha; o TCloud tentará novamente automaticamente.',
+                            TCloudLocalizations.of(
+                              context,
+                            ).syncFailuresNotice(failed),
                             style: TextStyle(color: TCloudTheme.textSecondary),
                           ),
                         if (running && filesPerMinute > 0) ...[
                           const SizedBox(height: 4),
                           Text(
-                            '${filesPerMinute.toStringAsFixed(1)} arquivo(s)/min'
-                            '${etaSeconds > 0 ? ' · cerca de ${(etaSeconds / 60).ceil()} min restantes' : ''}',
+                            '${TCloudLocalizations.of(context).syncSpeed(filesPerMinute.toStringAsFixed(1))}'
+                            '${etaSeconds > 0 ? ' · ${TCloudLocalizations.of(context).syncEta((etaSeconds / 60).ceil())}' : ''}',
                             style: TextStyle(color: TCloudTheme.textSecondary),
                           ),
                         ],
                         if (stalled) ...[
                           const SizedBox(height: 10),
-                          const Text(
-                            'O item atual será preservado na fila e retomado automaticamente sem recomeçar os concluídos.',
+                          Text(
+                            TCloudLocalizations.of(context).syncStalledDetail,
                           ),
                         ],
                         if (pending > 0 || failed > 0 || _error != null) ...[
@@ -213,8 +225,10 @@ class _SyncQueueScreenState extends State<SyncQueueScreen> {
                                 : const Icon(Icons.sync_rounded),
                             label: Text(
                               _retrying
-                                  ? 'Sincronizando...'
-                                  : 'Tentar sincronizar novamente',
+                                  ? TCloudLocalizations.of(context).syncRetrying
+                                  : TCloudLocalizations.of(
+                                      context,
+                                    ).actionRetrySync,
                             ),
                           ),
                         ],
@@ -223,7 +237,7 @@ class _SyncQueueScreenState extends State<SyncQueueScreen> {
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    'ARQUIVOS',
+                    TCloudLocalizations.of(context).syncQueueFilesHeader,
                     style: TextStyle(
                       color: TCloudTheme.textSecondary,
                       fontWeight: FontWeight.w800,
@@ -232,15 +246,21 @@ class _SyncQueueScreenState extends State<SyncQueueScreen> {
                   ),
                   const SizedBox(height: 8),
                   if (items.isEmpty)
-                    const ListTile(
-                      leading: Icon(Icons.cloud_done_outlined),
-                      title: Text('Nenhum arquivo aguardando'),
+                    ListTile(
+                      leading: const Icon(Icons.cloud_done_outlined),
+                      title: Text(
+                        TCloudLocalizations.of(context).syncQueueEmpty,
+                      ),
                     )
                   else
                     ...items.map((item) {
-                      final name = item['name']?.toString() ?? 'Arquivo';
+                      final name =
+                          item['name']?.toString() ??
+                          TCloudLocalizations.of(context).syncItemFallbackName;
                       final album = item['album']?.toString() ?? '';
-                      final state = item['state']?.toString() ?? 'na fila';
+                      final state =
+                          item['state']?.toString() ??
+                          TCloudLocalizations.of(context).syncItemQueued;
 
                       return Card(
                         margin: const EdgeInsets.only(bottom: 8),

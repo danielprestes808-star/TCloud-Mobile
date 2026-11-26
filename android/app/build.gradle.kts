@@ -53,7 +53,9 @@ val hasReleaseSigningConfig = releaseSigningProperties.all {
 
 android {
     namespace = "com.tcloud.mobile"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android 14 exige compileSdk 37; o SDK 37 está
+    // instalado localmente e o targetSdk continua o padrão do Flutter.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -70,6 +72,13 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // x86_64 só é usado por emulador e responde por ~95 MB do APK. As
+        // bibliotecas nativas dos plugins vêm em todas as ABIs; filtrar aqui
+        // remove a variante de emulador do pacote de publicação.
+        ndk {
+            abiFilters.clear()
+            abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a"))
+        }
     }
 
     if (hasReleaseSigningConfig) {
@@ -89,6 +98,9 @@ android {
             signingConfig = signingConfigs.getByName(
                 if (hasReleaseSigningConfig) "release" else "debug",
             )
+            // x86_64 só é usado por emulador. O Flutter decide as ABIs pelo
+            // `--target-platform`; o build de publicação usa
+            // `android-arm,android-arm64` (ver README > Desempenho).
             // Estabilidade RC: evita crash de WorkManager/Room sob R8.
             isMinifyEnabled = false
             isShrinkResources = false

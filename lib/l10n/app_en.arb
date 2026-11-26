@@ -42,25 +42,33 @@
   "successFolderCreated": "Folder \"{name}\" created.",
   "@successFolderCreated": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "successAvailableOffline": "{count} item(s) available offline.",
   "@successAvailableOffline": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "successFavorited": "{count} item(s) favorited.",
   "@successFavorited": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "mediaCount": "{count} media items",
   "@mediaCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "newAlbum": "New album",
@@ -74,19 +82,25 @@
   "charactersCount": "{count} characters",
   "@charactersCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "duplicatesPossible": "{count} possible duplicate(s)",
   "@duplicatesPossible": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "largeFilesAbove": "{count} file(s) above 100 MB",
   "@largeFilesAbove": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "reviewLargestFirst": "Review the largest first.",
@@ -110,7 +124,9 @@
   "successFileAvailableOffline": "{name} is available offline.",
   "@successFileAvailableOffline": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "errorMakeOffline": "Could not make it available offline.",
@@ -126,7 +142,9 @@
   "selectedCount": "{count} selected",
   "@selectedCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "actionMoveToFolder": "Move to folder",
@@ -142,19 +160,25 @@
   "filterAllCount": "All ({count})",
   "@filterAllCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "filterPhotosCount": "Photos ({count})",
   "@filterPhotosCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "filterVideosCount": "Videos ({count})",
   "@filterVideosCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "actionClearSearchFilters": "Clear search and filters",
@@ -176,7 +200,9 @@
   "facePhotoCount": "{count} photos",
   "@facePhotoCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "errorCombineGroups": "Could not combine the groups.",
@@ -186,7 +212,9 @@
   "faceItemCount": "{count} items",
   "@faceItemCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "errorMoveItems": "Could not move the items.",
@@ -200,7 +228,89 @@
   "faceSplitSelected": "Split {count} item(s)",
   "@faceSplitSelected": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "languageSystem": "Follow the system",
+  "languagePortuguese": "Português",
+  "languageEnglish": "English",
+  "languageSpanish": "Español",
+  "languageDescription": "Choose the language used by TCloud.",
+  "syncQueueTitle": "Synchronization",
+  "actionRefreshQueue": "Refresh queue",
+  "syncStateStalled": "Synchronization slower than usual",
+  "syncStateRunning": "Syncing now",
+  "syncStatePending": "Files waiting",
+  "syncStateIdle": "All up to date",
+  "syncProgressCounts": "{done} of {total} done · {uploaded} uploaded",
+  "@syncProgressCounts": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "uploaded": {
+        "type": "int"
+      }
+    }
+  },
+  "syncPendingBackground": "{pending} file(s) in the background queue",
+  "@syncPendingBackground": {
+    "placeholders": {
+      "pending": {
+        "type": "int"
+      }
+    }
+  },
+  "syncFailuresNotice": "{failed} failed; TCloud will retry automatically.",
+  "@syncFailuresNotice": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "syncSpeed": "{perMinute} file(s)/min",
+  "@syncSpeed": {
+    "placeholders": {
+      "perMinute": {
+        "type": "String"
+      }
+    }
+  },
+  "syncEta": "about {minutes} min left",
+  "@syncEta": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "syncStalledDetail": "The current item stays in the queue and resumes automatically without restarting finished ones.",
+  "syncRetrying": "Syncing...",
+  "actionRetrySync": "Try syncing again",
+  "syncQueueFilesHeader": "FILES",
+  "syncQueueEmpty": "No file waiting",
+  "syncItemFallbackName": "File",
+  "syncItemQueued": "queued",
+  "errorRefreshQueue": "Could not refresh the queue.",
+  "errorSyncFailed": "Could not sync.",
+  "syncResultSummary": "{uploaded} uploaded, {failed} failed and {pending} pending.",
+  "@syncResultSummary": {
+    "placeholders": {
+      "uploaded": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      },
+      "pending": {
+        "type": "int"
+      }
     }
   }
 }

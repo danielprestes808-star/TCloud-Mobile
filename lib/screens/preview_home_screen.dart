@@ -13,6 +13,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/debouncer.dart';
 import '../core/image_decode.dart';
+import '../core/layout_metrics.dart';
+import '../core/tcloud_logger.dart';
 import '../core/tcloud_theme.dart';
 import '../l10n/app_localizations.dart';
 import '../design_system/tcloud_design_system.dart';
@@ -44,6 +46,7 @@ import '../services/tcloud_device_auth.dart';
 import '../services/biometric_lock_service.dart';
 import '../services/tcloud_foundation5_bridge.dart';
 
+import '../widgets/tcloud_language_selector.dart';
 import '../widgets/tcloud_theme_selector.dart';
 
 // TCLOUD_MOBILE_THEME_CONTROL_202
@@ -1570,7 +1573,14 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
         await _repo.rememberOffline(
           file.copyWith(localPath: path, downloaded: true),
         );
-      } catch (_) {}
+      } catch (error, stack) {
+        TCloudLogger.instance.caught(
+          'home',
+          'Arquivo não pôde ser disponibilizado offline',
+          error,
+          stack,
+        );
+      }
     }
 
     await _loadOffline();
@@ -3064,41 +3074,6 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
     return groups;
   }
 
-  // ignore: unused_element
-  List<TCloudFolder> get _visibleFolders {
-    final query = _folderQuery.trim().toLowerCase();
-
-    final folders = List<TCloudFolder>.from(_folders)
-      ..sort((a, b) {
-        if (a.isGeneral != b.isGeneral) {
-          return a.isGeneral ? -1 : 1;
-        }
-
-        return a.title.toLowerCase().compareTo(b.title.toLowerCase());
-      });
-
-    if (query.isEmpty) {
-      return folders;
-    }
-
-    return folders.where((folder) {
-      return folder.title.toLowerCase().contains(query) ||
-          folder.forumTitle.toLowerCase().contains(query);
-    }).toList();
-  }
-
-  // ignore: unused_element
-  Future<void> _openFolderAlbum(TCloudFolder folder) async {
-    setState(() {
-      _currentIndex = 0;
-      _selectedFolderKey = folder.cacheKey;
-      _mediaQuery = '';
-      _showMediaSearch = false;
-    });
-
-    await _loadMedia();
-  }
-
   Widget _mediaPage() {
     if (_loadingFolders && _folders.isEmpty) {
       return const Center(child: CircularProgressIndicator());
@@ -3288,7 +3263,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
             ),
           ),
         SizedBox(
-          height: 54,
+          height: TCloudLayoutMetrics.scaledHeight(context, 54),
           child: ListView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
@@ -4711,6 +4686,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
               ),
             ]),
             section('APARÊNCIA', [const TCloudThemeSelector()]),
+            section('IDIOMA', [const TCloudLanguageSelector()]),
             section('PRIVACIDADE', [
               SwitchListTile(
                 secondary: const Icon(Icons.screenshot_monitor_outlined),
@@ -5068,7 +5044,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
                       _homeSearchHistory.isNotEmpty) ...[
                     const SizedBox(height: 10),
                     SizedBox(
-                      height: 34,
+                      height: TCloudLayoutMetrics.scaledHeight(context, 34),
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: _homeSearchHistory.length,
@@ -5853,7 +5829,7 @@ class _PreviewHomeScreenState extends State<PreviewHomeScreen>
           ),
           SliverToBoxAdapter(
             child: SizedBox(
-              height: 54,
+              height: TCloudLayoutMetrics.scaledHeight(context, 54),
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(
@@ -6699,7 +6675,14 @@ class _FolderAlbumCardState extends State<_FolderAlbumCard> {
             _loading = false;
           });
         }
-      } catch (_) {}
+      } catch (error, stack) {
+        TCloudLogger.instance.caught(
+          'home',
+          'Página em cache do álbum não pôde ser aplicada',
+          error,
+          stack,
+        );
+      }
     }
 
     try {
@@ -6809,55 +6792,6 @@ class _FolderAlbumCardState extends State<_FolderAlbumCard> {
           Text(
             countLabel,
             maxLines: 1,
-            style: TextStyle(color: TCloudTheme.textSecondary, fontSize: 12),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ignore: unused_element
-class _NewFolderAlbumCard extends StatelessWidget {
-  const _NewFolderAlbumCard({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(8),
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: TCloudTheme.primary.withValues(alpha: .09),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: TCloudTheme.primary.withValues(alpha: .32),
-                ),
-              ),
-              child: Center(
-                child: Icon(
-                  Icons.create_new_folder_outlined,
-                  size: 44,
-                  color: TCloudTheme.primary,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Novo \u00e1lbum',
-            style: TextStyle(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'Criar',
             style: TextStyle(color: TCloudTheme.textSecondary, fontSize: 12),
           ),
         ],
@@ -7259,7 +7193,14 @@ class _HomeThumbnailState extends State<_HomeThumbnail> {
       setState(() {
         _path = path;
       });
-    } catch (_) {}
+    } catch (error, stack) {
+      TCloudLogger.instance.caught(
+        'home',
+        'Prévia do card não pôde ser atualizada',
+        error,
+        stack,
+      );
+    }
   }
 
   String? _duration() {
@@ -7330,69 +7271,75 @@ class _HomeThumbnailState extends State<_HomeThumbnail> {
 
         final duration = _duration();
 
-        return GestureDetector(
-          onTap: widget.onTap,
-          onLongPress: widget.onLongPress,
-          onLongPressStart: widget.onLongPressStart,
-          onLongPressMoveUpdate: widget.onLongPressMoveUpdate,
-          onLongPressEnd: widget.onLongPressEnd,
-          onLongPressCancel: widget.onLongPressCancel,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              image,
-              if (widget.selected)
-                Container(color: TCloudTheme.primary.withValues(alpha: .28)),
-              if (widget.selected)
-                Positioned(
-                  top: 6,
-                  right: 6,
-                  child: CircleAvatar(
-                    radius: 12,
-                    backgroundColor: TCloudTheme.primary,
-                    child: Icon(Icons.check, color: Colors.white, size: 16),
-                  ),
-                ),
-              if (widget.file.isVideo)
-                Center(
-                  child: Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: .50),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.play_arrow_rounded,
-                      color: Colors.white,
-                      size: 30,
+        return Semantics(
+          label:
+              '${widget.file.name}, ${widget.file.isVideo ? 'vídeo' : 'foto'}',
+          button: true,
+          selected: widget.selected,
+          child: GestureDetector(
+            onTap: widget.onTap,
+            onLongPress: widget.onLongPress,
+            onLongPressStart: widget.onLongPressStart,
+            onLongPressMoveUpdate: widget.onLongPressMoveUpdate,
+            onLongPressEnd: widget.onLongPressEnd,
+            onLongPressCancel: widget.onLongPressCancel,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                image,
+                if (widget.selected)
+                  Container(color: TCloudTheme.primary.withValues(alpha: .28)),
+                if (widget.selected)
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: CircleAvatar(
+                      radius: 12,
+                      backgroundColor: TCloudTheme.primary,
+                      child: Icon(Icons.check, color: Colors.white, size: 16),
                     ),
                   ),
-                ),
-              if (duration != null)
-                Positioned(
-                  right: 5,
-                  bottom: 5,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 5,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: .68),
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                    child: Text(
-                      duration,
-                      style: const TextStyle(
+                if (widget.file.isVideo)
+                  Center(
+                    child: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: .50),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.play_arrow_rounded,
                         color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
+                        size: 30,
                       ),
                     ),
                   ),
-                ),
-            ],
+                if (duration != null)
+                  Positioned(
+                    right: 5,
+                    bottom: 5,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: .68),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: Text(
+                        duration,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         );
       },

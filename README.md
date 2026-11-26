@@ -18,7 +18,7 @@ flutter run
 - Cada origem mantém seu próprio cursor, evitando repetição ou perda de páginas antigas.
 - O primeiro carregamento válido é armazenado em cache; falhas transitórias não apagam arquivos já descobertos.
 
-Versão atual: **1.1.48+129**.
+Versão atual: **1.1.49+130**.
 
 A galeria oferece agrupamento facial local por álbum ou biblioteca. A análise
 inclui fotos e amostras de vídeos (um quadro a cada cerca de 10 segundos, até 12
@@ -56,5 +56,25 @@ a biblioteca, em vez de refiltrar a cada tecla digitada.
 - Miniaturas são decodificadas no tamanho exibido na tela (multiplicado pela
 densidade), e não no tamanho original da foto; grades grandes deixam de
 reservar dezenas de MB por rolagem.
-- Os cartões da galeria expõem rótulo, tipo, tamanho e estado de seleção para
+- A lista visível da pasta é memoizada: a seleção por arraste deixou de refiltrar
+e reordenar a pasta inteira a cada movimento do dedo.
+- O APK de release não empacota mais `x86_64` (só emulador), o que remove cerca
+de 95 MB do download.
+
+## Diagnóstico e acessibilidade
+
+- `TCloudLogger` mantém um buffer circular em memória e instala capturadores
+globais (`FlutterError.onError`, `PlatformDispatcher.onError`, `ErrorWidget`).
+Antes, exceções não tratadas e 24 `catch` silenciosos não deixavam rastro.
+- Cartões da galeria expõem rótulo, tipo, tamanho e estado de seleção para
 leitores de tela, e o menu rápido do cartão ganhou tooltip.
+- Barras de chips com altura fixa passam a crescer com a escala de fonte do
+sistema (até 2x), evitando estouro de layout em fonte 200%.
+
+## Idioma
+
+- Seletor de idioma em Ajustes com as opções Sistema, Português, English e
+Español, persistido em `tcloud:locale-code-v1`. A fila de sincronização já lê
+todos os textos do catálogo de traduções.
+- `scripts/check-mobile-coverage.mjs` falha o CI quando a cobertura de linhas cai
+abaixo do piso acordado (17%).

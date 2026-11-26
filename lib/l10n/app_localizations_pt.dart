@@ -425,4 +425,95 @@ class TCloudLocalizationsPt extends TCloudLocalizations {
   String faceSplitSelected(int count) {
     return 'Separar $count item(ns)';
   }
+
+  @override
+  String get languageSystem => 'Seguir o sistema';
+
+  @override
+  String get languagePortuguese => 'Português';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languageDescription => 'Escolha o idioma dos textos do TCloud.';
+
+  @override
+  String get syncQueueTitle => 'Sincronização';
+
+  @override
+  String get actionRefreshQueue => 'Atualizar fila';
+
+  @override
+  String get syncStateStalled => 'Sincronização demorando mais que o normal';
+
+  @override
+  String get syncStateRunning => 'Sincronizando agora';
+
+  @override
+  String get syncStatePending => 'Arquivos aguardando';
+
+  @override
+  String get syncStateIdle => 'Tudo em dia';
+
+  @override
+  String syncProgressCounts(int done, int total, int uploaded) {
+    return '$done de $total concluído(s) · $uploaded enviado(s)';
+  }
+
+  @override
+  String syncPendingBackground(int pending) {
+    return '$pending arquivo(s) na fila de segundo plano';
+  }
+
+  @override
+  String syncFailuresNotice(int failed) {
+    return '$failed com falha; o TCloud tentará novamente automaticamente.';
+  }
+
+  @override
+  String syncSpeed(String perMinute) {
+    return '$perMinute arquivo(s)/min';
+  }
+
+  @override
+  String syncEta(int minutes) {
+    return 'cerca de $minutes min restantes';
+  }
+
+  @override
+  String get syncStalledDetail =>
+      'O item atual será preservado na fila e retomado automaticamente sem recomeçar os concluídos.';
+
+  @override
+  String get syncRetrying => 'Sincronizando...';
+
+  @override
+  String get actionRetrySync => 'Tentar sincronizar novamente';
+
+  @override
+  String get syncQueueFilesHeader => 'ARQUIVOS';
+
+  @override
+  String get syncQueueEmpty => 'Nenhum arquivo aguardando';
+
+  @override
+  String get syncItemFallbackName => 'Arquivo';
+
+  @override
+  String get syncItemQueued => 'na fila';
+
+  @override
+  String get errorRefreshQueue => 'Não foi possível atualizar a fila.';
+
+  @override
+  String get errorSyncFailed => 'Não foi possível sincronizar.';
+
+  @override
+  String syncResultSummary(int uploaded, int failed, int pending) {
+    return '$uploaded enviado(s), $failed com falha e $pending pendente(s).';
+  }
 }

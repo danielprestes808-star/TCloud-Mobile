@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/tcloud_logger.dart';
 import '../models/tcloud_file.dart';
 import '../models/tcloud_file_page.dart';
 import '../models/tcloud_folder.dart';
@@ -811,7 +812,14 @@ class TCloudRepository {
       if (response['_type']?.toString() != 'Error' && messages.isNotEmpty) {
         return response;
       }
-    } catch (_) {}
+    } catch (error, stack) {
+      TCloudLogger.instance.caught(
+        'repo',
+        'Primeira tentativa de histórico do tópico falhou',
+        error,
+        stack,
+      );
+    }
 
     try {
       final response = await _td
@@ -832,7 +840,14 @@ class TCloudRepository {
           firstResponse['_type']?.toString() == 'Error') {
         return response;
       }
-    } catch (_) {}
+    } catch (error, stack) {
+      TCloudLogger.instance.caught(
+        'repo',
+        'Segunda tentativa de histórico do tópico falhou',
+        error,
+        stack,
+      );
+    }
 
     return firstResponse ??
         <String, dynamic>{
@@ -1375,7 +1390,14 @@ class TCloudRepository {
           }
         }
       }
-    } catch (_) {}
+    } catch (error, stack) {
+      TCloudLogger.instance.caught(
+        'repo',
+        'Mídia canônica não pôde ser resolvida',
+        error,
+        stack,
+      );
+    }
 
     return null;
   }
@@ -1410,7 +1432,14 @@ class TCloudRepository {
     if (running != null) {
       try {
         await running;
-      } catch (_) {}
+      } catch (error, stack) {
+        TCloudLogger.instance.caught(
+          'repo',
+          'Consulta anterior de mídia terminou em erro',
+          error,
+          stack,
+        );
+      }
     }
 
     _resolvedMediaCache.remove(key);
@@ -1658,12 +1687,26 @@ class TCloudRepository {
           'fileId': current.fileId,
           'onlyIfPending': false,
         });
-      } catch (_) {}
+      } catch (error, stack) {
+        TCloudLogger.instance.caught(
+          'repo',
+          'Cancelamento do download anterior falhou',
+          error,
+          stack,
+        );
+      }
       try {
         await _td.execute('DeleteFile', <String, dynamic>{
           'fileId': current.fileId,
         });
-      } catch (_) {}
+      } catch (error, stack) {
+        TCloudLogger.instance.caught(
+          'repo',
+          'Remoção da cópia local corrompida falhou',
+          error,
+          stack,
+        );
+      }
       _resolvedMediaCache.remove(file.stableIdentity);
       current = await refreshCurrentMedia(file);
     }
@@ -1688,7 +1731,14 @@ class TCloudRepository {
             return currentPath;
           }
         }
-      } catch (_) {}
+      } catch (error, stack) {
+        TCloudLogger.instance.caught(
+          'repo',
+          'Conferência do arquivo local existente falhou',
+          error,
+          stack,
+        );
+      }
     }
 
     var target = current;
@@ -2039,7 +2089,14 @@ class TCloudRepository {
 
         validFiles.add(file.copyWith(downloaded: true));
         validPayloads.add(value);
-      } catch (_) {}
+      } catch (error, stack) {
+        TCloudLogger.instance.caught(
+          'repo',
+          'Entrada inválida descartada ao validar a página em cache',
+          error,
+          stack,
+        );
+      }
     }
 
     if (validPayloads.length != values.length) {

@@ -7,6 +7,7 @@ import 'package:open_filex/open_filex.dart';
 
 import '../core/debouncer.dart';
 import '../core/image_decode.dart';
+import '../core/tcloud_logger.dart';
 import '../core/tcloud_theme.dart';
 import '../models/tcloud_file.dart';
 import '../l10n/app_localizations.dart';
@@ -76,6 +77,10 @@ class _FolderScreenState extends State<FolderScreen> {
   String _query = '';
   String _appliedQuery = '';
   final Debouncer _queryDebouncer = Debouncer();
+
+  List<TCloudFile>? _visibleCache;
+  int _visibleCacheKey = 0;
+  int _filesRevision = 0;
   final _searchController = TextEditingController();
 
   _ViewMode _viewMode = _ViewMode.list;
@@ -237,6 +242,7 @@ class _FolderScreenState extends State<FolderScreen> {
       _refreshing = false;
       _error = null;
       _files.clear();
+      _filesRevision++;
       _selectedFileIds.clear();
       _nextFromMessageId = 0;
       _nextFromMessageIds = const <String, int>{};
@@ -251,6 +257,7 @@ class _FolderScreenState extends State<FolderScreen> {
     if (cached.files.isNotEmpty) {
       setState(() {
         _files.addAll(cached.files);
+        _filesRevision++;
         _nextFromMessageId = cached.nextFromMessageId;
         _nextFromMessageIds = cached.nextFromMessageIds;
         _hasMore = cached.hasMore;
@@ -338,6 +345,7 @@ class _FolderScreenState extends State<FolderScreen> {
         _files.addAll(
           page.files.where((file) => existingIds.add(file.contentIdentity)),
         );
+        _filesRevision++;
         _nextFromMessageId = page.nextFromMessageId;
         _nextFromMessageIds = page.nextFromMessageIds;
         _hasMore = page.hasMore;
@@ -770,6 +778,26 @@ class _FolderScreenState extends State<FolderScreen> {
   }
 
   List<TCloudFile> get _visible {
+    // A seleção por arraste consulta esta lista a cada movimento do dedo;
+    // sem memoização cada movimento refiltrava e reordenava a pasta inteira.
+    final key = Object.hash(
+      _filesRevision,
+      _appliedQuery,
+      _mediaFilter,
+      _sortMode,
+    );
+
+    final cached = _visibleCache;
+    if (cached != null && _visibleCacheKey == key) return cached;
+
+    final computed = _computeVisible();
+    _visibleCache = computed;
+    _visibleCacheKey = key;
+
+    return computed;
+  }
+
+  List<TCloudFile> _computeVisible() {
     final query = _appliedQuery.trim().toLowerCase();
 
     final result = _files.where((file) {
@@ -1668,7 +1696,14 @@ class _MediaThumbnailState extends State<_MediaThumbnail> {
       setState(() {
         _path = path;
       });
-    } catch (_) {}
+    } catch (error, stack) {
+      TCloudLogger.instance.caught(
+        'folder',
+        'Prévia da miniatura não pôde ser atualizada',
+        error,
+        stack,
+      );
+    }
   }
 
   @override

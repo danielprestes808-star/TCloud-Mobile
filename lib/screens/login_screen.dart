@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../core/tcloud_logger.dart';
 import '../core/tcloud_theme.dart';
 import '../telegram/tdlib_service.dart';
 import '../telegram/telegram_config.dart';
@@ -72,7 +73,14 @@ class _LoginScreenState extends State<LoginScreen> {
             remoteName,
             remoteUsername,
           );
-        } catch (_) {}
+        } catch (error, stack) {
+          TCloudLogger.instance.caught(
+            'login',
+            'Perfil do Core não pôde ser salvo localmente',
+            error,
+            stack,
+          );
+        }
       }
     }
     if (!mounted) return;

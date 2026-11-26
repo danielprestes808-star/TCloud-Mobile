@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/tcloud_logger.dart';
 import '../models/tcloud_folder.dart';
 import '../telegram/tdlib_service.dart';
 import 'tcloud_repository.dart';
@@ -840,7 +841,14 @@ class GallerySyncService {
               if (await file.exists()) {
                 await file.delete();
               }
-            } catch (_) {}
+            } catch (error, stack) {
+              TCloudLogger.instance.caught(
+                'gallery-sync',
+                'Arquivo temporário do backup não pôde ser removido',
+                error,
+                stack,
+              );
+            }
           }
         }
       }
@@ -911,7 +919,14 @@ class GallerySyncService {
         if (routeId != 0) {
           nativeTargets[entry.key] = routeId;
         }
-      } catch (_) {}
+      } catch (error, stack) {
+        TCloudLogger.instance.caught(
+          'gallery-sync',
+          'Destino nativo do backup não pôde ser resolvido',
+          error,
+          stack,
+        );
+      }
     }
 
     if (nativeTargets.isNotEmpty) {
@@ -1246,7 +1261,14 @@ class GallerySyncService {
             await _repo.deleteFolder(folder);
             known.remove(folder);
           }
-        } catch (_) {}
+        } catch (error, stack) {
+          TCloudLogger.instance.caught(
+            'gallery-sync',
+            'Tópico vazio não pôde ser conferido no backup',
+            error,
+            stack,
+          );
+        }
       }
 
       await prefs.setBool(_albumRoutingV6Key, true);
@@ -1336,7 +1358,14 @@ class GallerySyncService {
         await _rememberCreatedFolder(renamed, adopted: true);
 
         return renamed;
-      } catch (_) {}
+      } catch (error, stack) {
+        TCloudLogger.instance.caught(
+          'gallery-sync',
+          'Pasta legada não pôde ser adotada com novo nome',
+          error,
+          stack,
+        );
+      }
     }
 
     final created = await _repo.createFolderAndReturn(
